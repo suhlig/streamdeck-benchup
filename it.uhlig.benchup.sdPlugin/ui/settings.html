@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>BenchUp settings</title>
+		<style>
+			:root {
+				color-scheme: dark;
+				--bg: #1f1f23;
+				--panel: #26262b;
+				--border: #3a3a42;
+				--text: #f2f2f5;
+				--muted: #a3a3ad;
+				--accent: #7c9cff;
+				--danger: #ff6b6b;
+			}
+
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				margin: 0;
+				padding: 12px;
+				background: var(--bg);
+				color: var(--text);
+				font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+			}
+
+			h1 {
+				margin: 0 0 4px;
+				font-size: 14px;
+				font-weight: 700;
+			}
+
+			.subtitle {
+				margin: 0 0 14px;
+				color: var(--muted);
+			}
+
+			.field {
+				margin-bottom: 12px;
+			}
+
+			label {
+				display: block;
+				margin-bottom: 4px;
+				font-weight: 600;
+			}
+
+			input,
+			select {
+				width: 100%;
+				padding: 7px 8px;
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				background: var(--panel);
+				color: var(--text);
+				font: inherit;
+			}
+
+			input:focus,
+			select:focus {
+				outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+				outline-offset: 1px;
+			}
+
+			input:disabled,
+			select:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+			}
+
+			.hint {
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.note {
+				margin-top: 14px;
+				padding: 10px;
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				background: var(--panel);
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.note strong {
+				color: var(--text);
+			}
+
+			.connection {
+				margin-top: 10px;
+				color: var(--danger);
+				font-size: 12px;
+				min-height: 16px;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>BenchUp</h1>
+		<p class="subtitle">Global settings for all BenchUp actions.</p>
+
+		<div class="field">
+			<label for="mode">Connection mode</label>
+			<select id="mode" data-setting="mode">
+				<option value="live">Live (project open in BenchUp)</option>
+				<option value="file">File (edit a .bup file)</option>
+			</select>
+			<div class="hint">Live mode updates the open BenchUp project immediately; file mode edits a saved project file.</div>
+		</div>
+
+		<div class="field">
+			<label for="benchupPath">BenchUp binary</label>
+			<input id="benchupPath" data-setting="benchupPath" type="text" placeholder="auto: ~/.cargo/bin/benchup" autocomplete="off" spellcheck="false" />
+			<div class="hint">Leave empty to find <code>benchup</code> automatically, or enter an absolute path.</div>
+		</div>
+
+		<div class="field">
+			<label for="projectPath">Project file</label>
+			<input id="projectPath" data-setting="projectPath" type="text" placeholder="/path/to/project.bup" autocomplete="off" spellcheck="false" />
+			<div class="hint">Used in file mode. BenchUp 0.7.1+ reloads the file about a second after each change.</div>
+		</div>
+
+		<div class="field">
+			<label for="agentToken">Agent pairing token</label>
+			<input id="agentToken" data-setting="agentToken" type="password" placeholder="auto: BenchUp's agent-link.token" autocomplete="off" spellcheck="false" />
+			<div class="hint">Used in live mode. Leave empty to read BenchUp's local pairing token, or paste it from Settings → Agent connection.</div>
+		</div>
+
+		<div class="field">
+			<label for="bridgePort">Bridge port</label>
+			<input id="bridgePort" data-setting="bridgePort" type="text" inputmode="numeric" placeholder="47615 (default)" autocomplete="off" spellcheck="false" />
+			<div class="hint">Optional. Only needed when you changed BENCHUP_BRIDGE_PORT in BenchUp.</div>
+		</div>
+
+		<div class="note">
+			<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.
+		</div>
+
+		<div id="connection" class="connection" role="status"></div>
+
+		<script>
+			(() => {
+				const fields = Array.from(document.querySelectorAll("[data-setting]"));
+				const connectionLabel = document.getElementById("connection");
+				let socket;
+				let propertyInspectorUuid;
+				let actionId;
+				let saveTimer;
+
+				function readSettings() {
+					const settings = {};
+					for (const field of fields) {
+						const key = field.dataset.setting;
+						const value = field.value.trim();
+						if (value.length > 0) {
+							settings[key] = value;
+						}
+					}
+					return settings;
+				}
+
+				function updateFieldState() {
+					const mode = document.getElementById("mode").value || "live";
+					const isLive = mode === "live";
+					document.getElementById("projectPath").disabled = isLive;
+					document.getElementById("agentToken").disabled = !isLive;
+					document.getElementById("bridgePort").disabled = !isLive;
+				}
+
+				function applySettings(settings) {
+					const values = settings && typeof settings === "object" ? settings : {};
+					for (const field of fields) {
+						const key = field.dataset.setting;
+						const value = typeof values[key] === "string" ? values[key] : "";
+						if (field.value !== value) {
+							field.value = value;
+						}
+					}
+					updateFieldState();
+				}
+
+				function send(payload) {
+					if (!socket || socket.readyState !== WebSocket.OPEN) {
+						return;
+					}
+					socket.send(JSON.stringify(payload));
+				}
+
+				function saveSettings(immediate = false) {
+					clearTimeout(saveTimer);
+					const commit = () => {
+						const payload = readSettings();
+						const message = {
+							event: "setGlobalSettings",
+							context: propertyInspectorUuid,
+							payload,
+						};
+						if (actionId) {
+							message.action = actionId;
+						}
+						send(message);
+					};
+					if (immediate) {
+						commit();
+					} else {
+						saveTimer = setTimeout(commit, 250);
+					}
+				}
+
+				for (const field of fields) {
+					field.addEventListener("input", () => saveSettings(false));
+					field.addEventListener("change", () => {
+						updateFieldState();
+						saveSettings(true);
+					});
+				}
+
+				window.connectElgatoStreamDeckSocket = (port, uuid, eventName, info, actionInfo) => {
+					propertyInspectorUuid = uuid;
+					try {
+						const parsed = actionInfo ? JSON.parse(actionInfo) : undefined;
+						actionId = parsed && parsed.action ? parsed.action : undefined;
+					} catch {
+						actionId = undefined;
+					}
+
+					socket = new WebSocket(`ws://127.0.0.1:${port}`);
+					socket.onopen = () => {
+						connectionLabel.textContent = "";
+						send({ event: eventName, uuid: propertyInspectorUuid });
+						const request = {
+							event: "getGlobalSettings",
+							context: propertyInspectorUuid,
+						};
+						if (actionId) {
+							request.action = actionId;
+						}
+						send(request);
+					};
+					socket.onmessage = (message) => {
+						let event;
+						try {
+							event = JSON.parse(message.data);
+						} catch {
+							return;
+						}
+						if (event.event === "didReceiveGlobalSettings") {
+							applySettings(event.payload && event.payload.settings);
+						}
+					};
+					socket.onerror = () => {
+						connectionLabel.textContent = "Could not connect to Stream Deck.";
+					};
+				};
+			})();
+		</script>
+	</body>
+</html>
