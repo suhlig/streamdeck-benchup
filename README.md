@@ -19,6 +19,15 @@ The architecture decision is recorded in [docs/adr/0001-benchup-stream-deck-plug
 - **Estimate** — summarizes board count and build time from `get_estimate`; the full result is logged.
 - **Bridge Status** — shows whether live or file mode is connected to BenchUp, with the project name; polls every 10 seconds.
 
+## Included profile
+
+`profiles/BenchUp.streamDeckProfile` contains the BenchUp 5×3 layout as a starting point:
+
+- Row 1: Undo, Redo, Check Model, Cut List, Estimate
+- Row 2: Bridge Status at column 2
+
+The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The plugin's global settings (connection mode, project path, token, bridge port) are separate and are not part of the profile.
+
 ## Build and test
 
 ```sh
