@@ -1,18 +1,23 @@
-import streamDeck, { action, SingletonAction, type KeyDownEvent, type WillAppearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elgato/streamdeck";
 
 import type { CutListResult } from "../benchup/types.js";
 import { getBenchUp } from "../settings.js";
+import { BenchUpKeyAction } from "./base.js";
 import { failAction } from "./helpers.js";
 
 @action({ UUID: "it.uhlig.benchup.cut-list" })
-export class CutListAction extends SingletonAction {
+export class CutListAction extends BenchUpKeyAction {
+	constructor() {
+		super("cut-list");
+	}
+
 	override onWillAppear(ev: WillAppearEvent): void {
 		if (ev.action.isKey()) {
 			void ev.action.setTitle("Cut List").catch(() => undefined);
 		}
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
 			const { client } = await getBenchUp();
 			const result = await client.callTool<CutListResult>("get_cut_list", {});

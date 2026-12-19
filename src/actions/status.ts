@@ -1,8 +1,9 @@
-import streamDeck, { action, SingletonAction, type KeyDownEvent, type WillAppearEvent, type WillDisappearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, type KeyUpEvent, type WillAppearEvent, type WillDisappearEvent } from "@elgato/streamdeck";
 
 import { describeError, shortError } from "../benchup/errors.js";
 import { badgeImage } from "../render/badge.js";
 import { getBenchUp } from "../settings.js";
+import { BenchUpKeyAction } from "./base.js";
 import { truncate } from "./helpers.js";
 
 type StatusKey = {
@@ -12,10 +13,14 @@ type StatusKey = {
 };
 
 @action({ UUID: "it.uhlig.benchup.status" })
-export class BridgeStatusAction extends SingletonAction {
+export class BridgeStatusAction extends BenchUpKeyAction {
 	private readonly visible = new Set<string>();
 	private timer: NodeJS.Timeout | undefined;
 	private refreshing = false;
+
+	constructor() {
+		super("bridge-status");
+	}
 
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
 		this.visible.add(ev.action.id);
@@ -26,6 +31,7 @@ export class BridgeStatusAction extends SingletonAction {
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent): void {
+		super.onWillDisappear(ev);
 		this.visible.delete(ev.action.id);
 		if (this.visible.size === 0 && this.timer) {
 			clearInterval(this.timer);
@@ -33,7 +39,7 @@ export class BridgeStatusAction extends SingletonAction {
 		}
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		await this.refresh(ev.action, true);
 	}
 

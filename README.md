@@ -1,8 +1,45 @@
 # BenchUp Stream Deck Plugin
 
-A Stream Deck plugin that controls [BenchUp](https://benchup.io) from a Stream Deck using the BenchUp CLI. It supports live editing of the project open in BenchUp as well as file mode against a saved `.bup` project.
+A Stream Deck plugin that controls [BenchUp](https://benchup.io) from a 5×3 Stream Deck using the BenchUp CLI. The published documentation lives at [suhlig.github.io/streamdeck-benchup](https://suhlig.github.io/streamdeck-benchup/).
 
-The architecture decision is recorded in [docs/adr/0001-benchup-stream-deck-plugin.md](docs/adr/0001-benchup-stream-deck-plugin.md).
+## Through a furniture maker's eyes
+
+A furniture maker uses BenchUp at two rhythms. The mouse and keyboard draw boards, type dimensions, and move the camera. Between those edits are the repeated choices that make a piece furniture: which joint goes where, how a shelf enters a side, how many copies of a shelf are needed, how they are spaced, how far a rail sits back from a leg, which way the grain runs, and whether the model is still sound.
+
+Those choices are what the Stream Deck replaces. Select the two boards that meet and press **Shelf Groove** or **Dovetail**; select a shelf and press **Copy**; select the run and press **Distribute**; press **Nudge Z −1** to close a drawer gap; press **Grain X** for shelves and **Grain Z** for sides; press **Check Model** to turn the key green, amber, or red. A bookcase becomes copy, distribute, groove, check. A table becomes mortise-and-tenon, flip if the roles look reversed, nudge the setback, check. A drawer becomes dovetail, copy by front height and gap, material and grain, check. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
+
+The long version of this workflow, every key, its settings, and the limitations worth knowing are in [docs/actions.md](docs/actions.md#through-a-furniture-makers-eyes).
+
+## What is on the keypad
+
+- **Undo** / **Redo** — step through BenchUp history; every key press is one undo step.
+- **Check Model** — runs `check_model` and shows OK, warning count, or error count as a lamp on the key.
+- **Add Joint** — adds a preset joint (shelf groove, mortise & tenon, dovetail, finger, half-lap, rabbet, or custom) to two selected boards and validates the new change in the same undo step.
+- **Flip Joint** — swaps the A carrying board and B receiving board of the selected joint or the joint between two selected boards.
+- **Copy** — duplicates selected boards, groups, or component instances by a configured offset in one undo step.
+- **Distribute** — spaces selected shelves or slats evenly between the surrounding boards, with auto-detected inner bounds or explicit From/To.
+- **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
+- **Grain** — sets grain direction along X, Y, or Z on the selection.
+- **Material** — applies a stock material name, grain, and tag preset to the selection in one batch and one undo step.
+- **Cut List** — summarizes piece count and material area on the key and logs the full result.
+- **Estimate** — summarizes board count and build time on the key and logs the full result.
+- **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
+
+**Long press any BenchUp key** (hold for 500 ms, then release) to open that action's documentation instead of running it. The docs URL defaults to the published page at `https://suhlig.github.io/streamdeck-benchup/actions.html` and can be changed under **Action docs URL** in the plugin settings, including to a local `file://` path.
+
+Estimate and Bridge Status remain in the plugin's action list for a reports or setup folder, but are not on the shipped main page.
+
+## Included profile
+
+`profiles/BenchUp.streamDeckProfile` contains the 5×3 main page as a starting point:
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Undo | Redo | Check Model | Cut List | Grain X |
+| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
+| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Material |
+
+The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
 
 ## Requirements
 
@@ -11,22 +48,16 @@ The architecture decision is recorded in [docs/adr/0001-benchup-stream-deck-plug
 - The `benchup` CLI installed and on `PATH`, or configure its absolute path in the plugin settings.
 - For live mode: BenchUp open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token available.
 
-## Actions in the MVP
+## Configure the plugin
 
-- **Undo** / **Redo** — step through BenchUp history.
-- **Check Model** — runs `check_model`; the key shows OK, warning count, or error count.
-- **Cut List** — summarizes piece count and material area from `get_cut_list`; the full result is logged.
-- **Estimate** — summarizes board count and build time from `get_estimate`; the full result is logged.
-- **Bridge Status** — shows whether live or file mode is connected to BenchUp, with the project name; polls every 10 seconds.
+Select any BenchUp action and open its property inspector. Per-action settings appear for the selected action; global connection settings are in the **Connection & plugin settings** panel.
 
-## Included profile
-
-`profiles/BenchUp.streamDeckProfile` contains the BenchUp 5×3 layout as a starting point:
-
-- Row 1: Undo, Redo, Check Model, Cut List, Estimate
-- Row 2: Bridge Status at column 2
-
-The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The plugin's global settings (connection mode, project path, token, bridge port) are separate and are not part of the profile.
+- **Connection mode** — `Live` edits the project open in BenchUp through the local bridge; `File` edits the configured `.bup` file and relies on BenchUp 0.7.1+ to reload it.
+- **BenchUp binary** — optional absolute path; when empty, the plugin checks `~/.cargo/bin/benchup`, `/usr/local/bin/benchup`, `/opt/homebrew/bin/benchup`, then `benchup` on `PATH`.
+- **Project file** — used in file mode.
+- **Agent pairing token** — used in live mode and passed to BenchUp through `BENCHUP_AGENT_TOKEN`, never as a command-line argument. When empty, the plugin reads BenchUp's local `agent-link.token` file (on macOS `~/Library/Application Support/BenchUp.BenchUp/agent-link.token`).
+- **Bridge port** — optional, only needed if `BENCHUP_BRIDGE_PORT` was changed in BenchUp.
+- **Action docs URL** — page opened by a long press on any key, with the action's section anchor appended.
 
 ## Build and test
 
@@ -38,6 +69,18 @@ npm run validate
 ```
 
 The build writes `it.uhlig.benchup.sdPlugin/bin/plugin.js`. The plugin manifest lives in `it.uhlig.benchup.sdPlugin/manifest.json`.
+
+## Documentation site
+
+The documentation is published to GitHub Pages at `https://suhlig.github.io/streamdeck-benchup/`: the home page is the general plugin guide, `actions.html` holds the action reference with anchored sections (`actions.html#add-joint`, `actions.html#flip-joint`, and so on) used by long-press documentation, and the ADRs are listed under `adr/`.
+
+Build the static site locally with:
+
+```sh
+npm run docs:build
+```
+
+The output is written to `_site/`. The workflow in `.github/workflows/pages.yml` builds and deploys the site when a GitHub release is published (and can also be run manually with **Run workflow**).
 
 ## Link to Stream Deck for development
 
@@ -52,18 +95,10 @@ For a watch build that restarts the plugin automatically:
 npm run watch
 ```
 
-## Configure the plugin
+## Architecture and decisions
 
-Select any BenchUp action in Stream Deck and open its property inspector. The settings are global to the plugin:
-
-- **Connection mode** — `Live` edits the project open in BenchUp through the local bridge; `File` edits the configured `.bup` file and relies on BenchUp 0.7.1+ to reload it.
-- **BenchUp binary** — optional absolute path; when empty, the plugin checks `~/.cargo/bin/benchup`, `/usr/local/bin/benchup`, `/opt/homebrew/bin/benchup`, then `benchup` on `PATH`.
-- **Project file** — used in file mode.
-- **Agent pairing token** — used in live mode and passed to BenchUp through `BENCHUP_AGENT_TOKEN`, never as a command-line argument. When empty, the plugin reads BenchUp's local `agent-link.token` file (on macOS `~/Library/Application Support/BenchUp.BenchUp/agent-link.token`).
-- **Bridge port** — optional, only needed if `BENCHUP_BRIDGE_PORT` was changed in BenchUp.
-
-Live mode requires the token and a running BenchUp window with the agent connection enabled. The status key shows the active mode, project name, or a short error when disconnected.
-
-## Next steps
-
-The ADR lists the planned selection-aware follow-ups: joint presets, apply material/grain/tag, board presets, duplicate/repeat copy, distribute, nudge, and dial actions. Camera controls wait for BenchUp to expose camera commands or keyboard shortcuts.
+- [ADR 0001](docs/adr/0001-benchup-stream-deck-plugin.md) — plugin over the BenchUp CLI, shared client, queues, batches, token handling.
+- [ADR 0002](docs/adr/0002-stream-deck-action-portfolio.md) — furniture-maker value proposition, kept and removed actions, P1/P2 scope, 5×3 layout.
+- [ADR 0003](docs/adr/0003-selection-aware-p1-actions.md) — selection handling, joint presets and roles, copy/nudge/distribute/material semantics, one-step batching.
+- [ADR 0004](docs/adr/0004-short-and-long-press-docs.md) — keyDown/keyUp gesture timing in place of a native long press, docs links, release-time execution.
+- [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

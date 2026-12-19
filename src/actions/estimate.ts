@@ -1,7 +1,8 @@
-import streamDeck, { action, SingletonAction, type KeyDownEvent, type WillAppearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elgato/streamdeck";
 
 import type { EstimateResult } from "../benchup/types.js";
 import { getBenchUp } from "../settings.js";
+import { BenchUpKeyAction } from "./base.js";
 import { failAction } from "./helpers.js";
 
 function formatHours(hours: number): string {
@@ -18,14 +19,18 @@ function formatHours(hours: number): string {
 }
 
 @action({ UUID: "it.uhlig.benchup.estimate" })
-export class EstimateAction extends SingletonAction {
+export class EstimateAction extends BenchUpKeyAction {
+	constructor() {
+		super("estimate");
+	}
+
 	override onWillAppear(ev: WillAppearEvent): void {
 		if (ev.action.isKey()) {
 			void ev.action.setTitle("Estimate").catch(() => undefined);
 		}
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
 			const { client } = await getBenchUp();
 			const result = await client.callTool<EstimateResult>("get_estimate", {});

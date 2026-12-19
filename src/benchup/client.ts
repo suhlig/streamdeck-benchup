@@ -1,11 +1,11 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import type { BenchUpConfig } from "./config.js";
 import { BenchUpError } from "./errors.js";
-import type { SceneResult, UndoResult } from "./types.js";
+import type { BatchCall, BatchResult, SceneResult, UndoResult } from "./types.js";
 
 type CliResult = {
 	stdout: string;
@@ -18,6 +18,13 @@ type ProcessError = Error & {
 	code?: string | number | null;
 	killed?: boolean;
 	signal?: string | null;
+};
+
+type ProcessOptions = {
+	env: NodeJS.ProcessEnv;
+	timeout: number;
+	maxBuffer: number;
+	input?: string;
 };
 
 function toText(value: unknown): string {
@@ -42,18 +49,86 @@ function tryParseJson(text: string): unknown | undefined {
 	}
 }
 
-function runProcess(file: string, args: string[], options: { env: NodeJS.ProcessEnv; timeout: number; maxBuffer: number }): Promise<CliResult> {
+function runProcess(file: string, args: string[], options: ProcessOptions): Promise<CliResult> {
 	return new Promise((resolve, reject) => {
-		execFile(file, args, options, (error, stdout, stderr) => {
-			if (error) {
-				const enriched = error as ProcessError;
-				enriched.stdout = stdout;
-				enriched.stderr = stderr;
-				reject(enriched);
+		const child = spawn(file, args, {
+			env: options.env,
+			stdio: ["pipe", "pipe", "pipe"],
+		});
+
+		let stdout = "";
+		let stderr = "";
+		let settled = false;
+		let timedOut = false;
+		let overflow = false;
+
+		const timer = setTimeout(() => {
+			timedOut = true;
+			child.kill("SIGKILL");
+		}, options.timeout);
+		timer.unref?.();
+
+		const finish = (action: () => void): void => {
+			if (settled) {
 				return;
 			}
-			resolve({ stdout: toText(stdout), stderr: toText(stderr) });
+			settled = true;
+			clearTimeout(timer);
+			action();
+		};
+
+		const collect = (chunk: Buffer, target: "stdout" | "stderr"): void => {
+			const text = chunk.toString("utf8");
+			if (target === "stdout") {
+				stdout += text;
+			} else {
+				stderr += text;
+			}
+			if (Buffer.byteLength(stdout) + Buffer.byteLength(stderr) > options.maxBuffer) {
+				overflow = true;
+				child.kill("SIGKILL");
+			}
+		};
+
+		child.stdout?.on("data", (chunk: Buffer) => collect(chunk, "stdout"));
+		child.stderr?.on("data", (chunk: Buffer) => collect(chunk, "stderr"));
+
+		child.on("error", (error) => {
+			finish(() => {
+				const processError = error as ProcessError;
+				processError.stdout = stdout;
+				processError.stderr = stderr;
+				reject(processError);
+			});
 		});
+
+		child.on("close", (code, signal) => {
+			finish(() => {
+				if (code === 0 && !timedOut && !overflow) {
+					resolve({ stdout, stderr });
+					return;
+				}
+				const error = new Error(
+					overflow
+						? "BenchUp returned too much output."
+						: timedOut
+							? "BenchUp command timed out."
+							: `BenchUp command failed with exit code ${code ?? "unknown"}.`,
+				) as ProcessError;
+				error.stdout = stdout;
+				error.stderr = stderr;
+				error.code = code;
+				error.killed = timedOut || overflow;
+				error.signal = signal;
+				reject(error);
+			});
+		});
+
+		if (options.input !== undefined) {
+			child.stdin?.end(options.input);
+		} else {
+			child.stdin?.end();
+		}
 	});
 }
 
@@ -78,24 +153,45 @@ function resolveBinary(config: BenchUpConfig): string {
 	return executable;
 }
 
-export class BenchUpClient {
-	private tail: Promise<unknown> = Promise.resolve();
+let queueTail: Promise<unknown> = Promise.resolve();
 
+function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+	const result = queueTail.then(operation);
+	queueTail = result.then(
+		() => undefined,
+		() => undefined,
+	);
+	return result;
+}
+
+export class BenchUpClient {
 	constructor(
 		readonly config: BenchUpConfig,
 		private readonly callTimeoutMs = 20_000,
 	) {}
 
 	async callTool<TResult = Record<string, unknown>>(tool: string, args: Record<string, unknown> = {}): Promise<TResult> {
-		return this.enqueue(async () => {
+		return enqueue(async () => {
 			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
 			const result = await this.runCli(["call", ...target, tool, JSON.stringify(args)], this.callTimeoutMs);
 			return this.parseResult<TResult>(result.stdout);
 		});
 	}
 
+	async batch<TResult = Record<string, unknown>>(calls: BatchCall[]): Promise<BatchResult<TResult>> {
+		if (calls.length === 0) {
+			throw new BenchUpError("A batch needs at least one call.");
+		}
+		const lines = calls.map((call) => JSON.stringify({ tool: call.tool, arguments: call.arguments ?? {} })).join("\n");
+		return enqueue(async () => {
+			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
+			const result = await this.runCli(["call", ...target, "--batch", "-"], this.callTimeoutMs, `${lines}\n`);
+			return this.parseResult<BatchResult<TResult>>(result.stdout);
+		});
+	}
+
 	async undo(redo = false): Promise<UndoResult> {
-		return this.enqueue(async () => {
+		return enqueue(async () => {
 			const command = redo ? "redo" : "undo";
 			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
 			const result = await this.runCli([command, ...target], this.callTimeoutMs);
@@ -103,22 +199,12 @@ export class BenchUpClient {
 		});
 	}
 
-
 	async getProjectInfo(): Promise<{ name?: string; selectionCount: number }> {
 		const scene = await this.callTool<SceneResult>("get_scene", { sections: ["selection"] });
 		return {
 			name: scene.project?.name ?? scene.document?.name,
 			selectionCount: scene.selection?.length ?? 0,
 		};
-	}
-
-	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
-		const result = this.tail.then(operation);
-		this.tail = result.then(
-			() => undefined,
-			() => undefined,
-		);
-		return result;
 	}
 
 	private projectTarget(): string[] {
@@ -142,13 +228,14 @@ export class BenchUpClient {
 		return env;
 	}
 
-	private async runCli(args: string[], timeout: number): Promise<CliResult> {
+	private async runCli(args: string[], timeout: number, input?: string): Promise<CliResult> {
 		const binary = resolveBinary(this.config);
 		try {
 			return await runProcess(binary, args, {
 				env: this.environment(),
 				timeout,
 				maxBuffer: 32 * 1024 * 1024,
+				input,
 			});
 		} catch (error) {
 			throw this.translateError(error, binary);

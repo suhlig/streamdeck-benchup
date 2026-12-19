@@ -20,6 +20,10 @@
 				box-sizing: border-box;
 			}
 
+			[hidden] {
+				display: none !important;
+			}
+
 			body {
 				margin: 0;
 				padding: 12px;
@@ -34,6 +38,12 @@
 				font-weight: 700;
 			}
 
+			h2 {
+				margin: 0 0 8px;
+				font-size: 13px;
+				font-weight: 700;
+			}
+
 			.subtitle {
 				margin: 0 0 14px;
 				color: var(--muted);
@@ -43,10 +53,30 @@
 				margin-bottom: 12px;
 			}
 
+			.field.row {
+				display: grid;
+				grid-template-columns: 1fr 1fr 1fr;
+				gap: 8px;
+			}
+
+			.field.row .subfield label {
+				font-size: 12px;
+				font-weight: 500;
+				color: var(--muted);
+			}
+
 			label {
 				display: block;
 				margin-bottom: 4px;
 				font-weight: 600;
+			}
+
+			label.check {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				font-weight: 500;
+				cursor: pointer;
 			}
 
 			input,
@@ -58,6 +88,12 @@
 				background: var(--panel);
 				color: var(--text);
 				font: inherit;
+			}
+
+			input[type="checkbox"] {
+				width: auto;
+				padding: 0;
+				margin: 0;
 			}
 
 			input:focus,
@@ -79,7 +115,7 @@
 			}
 
 			.note {
-				margin-top: 14px;
+				margin-top: 10px;
 				padding: 10px;
 				border: 1px solid var(--border);
 				border-radius: 8px;
@@ -92,6 +128,37 @@
 				color: var(--text);
 			}
 
+			details.panel {
+				margin-top: 12px;
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				background: var(--panel);
+				padding: 10px;
+			}
+
+			details.panel > summary {
+				cursor: pointer;
+				font-weight: 700;
+				color: var(--text);
+				list-style-position: inside;
+			}
+
+			details.panel[open] > summary {
+				margin-bottom: 10px;
+			}
+
+			details.overrides {
+				margin: 10px 0 4px;
+				border-top: 1px solid var(--border);
+				padding-top: 10px;
+			}
+
+			details.overrides > summary {
+				cursor: pointer;
+				color: var(--muted);
+				font-weight: 600;
+			}
+
 			.connection {
 				margin-top: 10px;
 				color: var(--danger);
@@ -102,64 +169,305 @@
 	</head>
 	<body>
 		<h1>BenchUp</h1>
-		<p class="subtitle">Global settings for all BenchUp actions.</p>
+		<p class="subtitle">Long press any key to open its documentation.</p>
 
-		<div class="field">
-			<label for="mode">Connection mode</label>
-			<select id="mode" data-setting="mode">
-				<option value="live">Live (project open in BenchUp)</option>
-				<option value="file">File (edit a .bup file)</option>
-			</select>
-			<div class="hint">Live mode updates the open BenchUp project immediately; file mode edits a saved project file.</div>
+		<div id="action-sections">
+			<section data-action-section="it.uhlig.benchup.add-joint" hidden>
+				<h2>Add Joint</h2>
+				<div class="field">
+					<label for="jointPreset">Preset</label>
+					<select id="jointPreset" data-action-setting="preset">
+						<option value="shelf-groove">Shelf groove (tongue &amp; groove)</option>
+						<option value="mortise-tenon">Mortise &amp; tenon</option>
+						<option value="dovetail">Dovetail</option>
+						<option value="finger">Finger joint</option>
+						<option value="half-lap">Half-lap</option>
+						<option value="rabbet">Rabbet</option>
+						<option value="custom">Custom…</option>
+					</select>
+					<div class="hint">Select exactly two overlapping boards, then press the key. The thinner board is guessed as A (the one that enters); check the role hint on the key.</div>
+				</div>
+				<div class="field" data-when-preset="custom" hidden>
+					<label for="jointKind">Joint kind</label>
+					<select id="jointKind" data-action-setting="kind">
+						<option value="tongue_groove">Tongue &amp; groove</option>
+						<option value="mortise_tenon">Mortise &amp; tenon</option>
+						<option value="dovetail">Dovetail</option>
+						<option value="finger">Finger joint</option>
+						<option value="half_lap">Half-lap</option>
+						<option value="rabbet">Rabbet</option>
+					</select>
+				</div>
+				<div class="field">
+					<label class="check"><input type="checkbox" id="jointSwap" data-action-setting="swapRoles" /> Swap A/B roles</label>
+					<div class="hint">A carries the tenon, tongue, tails, or fingers; B receives it. Check this when the thinner/larger guess is the other way around.</div>
+				</div>
+				<details class="overrides">
+					<summary>Override preset parameters</summary>
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail rabbet">
+						<label for="jointWidthRatio">Width ratio</label>
+						<input id="jointWidthRatio" data-action-setting="widthRatio" type="number" min="0.1" max="0.9" step="0.01" placeholder="preset default" />
+					</div>
+					<div class="field" data-kind="mortise_tenon">
+						<label for="jointHeightRatio">Height ratio</label>
+						<input id="jointHeightRatio" data-action-setting="heightRatio" type="number" min="0.1" max="0.9" step="0.01" placeholder="preset default" />
+					</div>
+					<div class="field" data-kind="dovetail">
+						<label for="jointDovetails">Dovetails</label>
+						<input id="jointDovetails" data-action-setting="dovetails" type="number" min="1" max="16" step="1" placeholder="4" />
+					</div>
+					<div class="field" data-kind="dovetail">
+						<label for="jointTaper">Taper (degrees)</label>
+						<input id="jointTaper" data-action-setting="taperDegrees" type="number" min="0" max="30" step="0.5" placeholder="8" />
+					</div>
+					<div class="field" data-kind="finger">
+						<label for="jointFingers">Fingers</label>
+						<input id="jointFingers" data-action-setting="fingers" type="number" min="2" max="16" step="1" placeholder="4" />
+					</div>
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+						<label for="jointClearance">Clearance (mm)</label>
+						<input id="jointClearance" data-action-setting="clearanceMm" type="number" min="0" max="5" step="0.1" placeholder="0.1" />
+					</div>
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+						<label for="jointTrim">Trim</label>
+						<select id="jointTrim" data-action-setting="trim">
+							<option value="">preset default (none)</option>
+							<option value="a">Trim A flush</option>
+							<option value="b">Trim B flush</option>
+						</select>
+					</div>
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+						<label for="jointKeepEnd">Keep end when trimming</label>
+						<select id="jointKeepEnd" data-action-setting="keepEnd">
+							<option value="">lower</option>
+							<option value="lower">lower</option>
+							<option value="upper">upper</option>
+						</select>
+					</div>
+				</details>
+				<div class="note">One press adds the joint and checks the new model changes in the same undo step. If the key shows <strong>Flip A/B?</strong>, press the Flip Joint key.</div>
+			</section>
+
+			<section data-action-section="it.uhlig.benchup.copy" hidden>
+				<h2>Copy</h2>
+				<div class="field row">
+					<div class="subfield">
+						<label for="copyX">Offset X (mm)</label>
+						<input id="copyX" data-action-setting="offsetX" type="number" step="1" placeholder="0" />
+					</div>
+					<div class="subfield">
+						<label for="copyY">Offset Y (mm)</label>
+						<input id="copyY" data-action-setting="offsetY" type="number" step="1" placeholder="0" />
+					</div>
+					<div class="subfield">
+						<label for="copyZ">Offset Z (mm)</label>
+						<input id="copyZ" data-action-setting="offsetZ" type="number" step="1" placeholder="100" />
+					</div>
+				</div>
+				<div class="hint">Copies the selection shifted by this offset. Leave all three empty for +100 mm along Z. Placed on several keys, each key can carry a different repeat distance.</div>
+			</section>
+
+			<section data-action-section="it.uhlig.benchup.nudge" hidden>
+				<h2>Nudge</h2>
+				<div class="field">
+					<label for="nudgeAxis">Axis</label>
+					<select id="nudgeAxis" data-action-setting="axis">
+						<option value="x">X — width</option>
+						<option value="y">Y — depth</option>
+						<option value="z">Z — height</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="nudgeDelta">Distance (mm)</label>
+					<input id="nudgeDelta" data-action-setting="deltaMm" type="number" step="0.5" placeholder="-1" />
+					<div class="hint">Negative or positive millimetres. Use one key per step, for example Z −1 and Z +1 for drawer gaps.</div>
+				</div>
+			</section>
+
+			<section data-action-section="it.uhlig.benchup.distribute" hidden>
+				<h2>Distribute</h2>
+				<div class="field">
+					<label for="distributeAxis">Axis</label>
+					<select id="distributeAxis" data-action-setting="axis">
+						<option value="x">X — width</option>
+						<option value="y">Y — depth</option>
+						<option value="z">Z — height</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="distributeMode">Mode</label>
+					<select id="distributeMode" data-action-setting="mode">
+						<option value="gaps">Equal gaps</option>
+						<option value="centers">Equal centres</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="distributeEnds">Ends</label>
+					<select id="distributeEnds" data-action-setting="ends">
+						<option value="gap">Leave a gap at each end</option>
+						<option value="flush">Flush with the ends</option>
+					</select>
+				</div>
+				<div class="field row">
+					<div class="subfield">
+						<label for="distributeFrom">From (mm)</label>
+						<input id="distributeFrom" data-action-setting="fromMm" type="number" step="0.5" placeholder="auto" />
+					</div>
+					<div class="subfield">
+						<label for="distributeTo">To (mm)</label>
+						<input id="distributeTo" data-action-setting="toMm" type="number" step="0.5" placeholder="auto" />
+					</div>
+				</div>
+				<div class="hint">Leave From and To empty to measure between the nearest boards above and below the selection inside the carcass. Select the boards to space, not the carcass.</div>
+			</section>
+
+			<section data-action-section="it.uhlig.benchup.grain" hidden>
+				<h2>Grain</h2>
+				<div class="field">
+					<label for="grainAxis">Grain axis</label>
+					<select id="grainAxis" data-action-setting="axis">
+						<option value="x">X — along the width (shelves, tops)</option>
+						<option value="y">Y — along the depth</option>
+						<option value="z">Z — along the height (sides, legs)</option>
+					</select>
+				</div>
+				<div class="hint">Sets the grain direction of all selected boards. Combine with a Material preset key for material + grain + tag in one undo step.</div>
+			</section>
+
+			<section data-action-section="it.uhlig.benchup.material" hidden>
+				<h2>Material</h2>
+				<div class="field">
+					<label for="materialName">Stock material name</label>
+					<input id="materialName" data-action-setting="materialName" type="text" placeholder="e.g. 18mm Birch Ply" autocomplete="off" spellcheck="false" />
+					<div class="hint">Matched case-insensitively against the project's stock materials. Leave empty to set only grain or tag.</div>
+				</div>
+				<div class="field">
+					<label for="materialGrain">Grain</label>
+					<select id="materialGrain" data-action-setting="grain">
+						<option value="keep">Leave unchanged</option>
+						<option value="x">X — width</option>
+						<option value="y">Y — depth</option>
+						<option value="z">Z — height</option>
+					</select>
+				</div>
+				<div class="field">
+					<label for="materialTag">Tag</label>
+					<input id="materialTag" data-action-setting="tag" type="text" placeholder="optional tag name" autocomplete="off" spellcheck="false" />
+				</div>
+				<div class="hint">All configured changes are sent as one batch and one undo step.</div>
+			</section>
+
+			<section data-action-unknown hidden>
+				<p class="note">This action has no key-specific settings. <strong>Long press the key</strong> to open its documentation.</p>
+			</section>
 		</div>
 
-		<div class="field">
-			<label for="benchupPath">BenchUp binary</label>
-			<input id="benchupPath" data-setting="benchupPath" type="text" placeholder="auto: ~/.cargo/bin/benchup" autocomplete="off" spellcheck="false" />
-			<div class="hint">Leave empty to find <code>benchup</code> automatically, or enter an absolute path.</div>
-		</div>
-
-		<div class="field">
-			<label for="projectPath">Project file</label>
-			<input id="projectPath" data-setting="projectPath" type="text" placeholder="/path/to/project.bup" autocomplete="off" spellcheck="false" />
-			<div class="hint">Used in file mode. BenchUp 0.7.1+ reloads the file about a second after each change.</div>
-		</div>
-
-		<div class="field">
-			<label for="agentToken">Agent pairing token</label>
-			<input id="agentToken" data-setting="agentToken" type="password" placeholder="auto: BenchUp's agent-link.token" autocomplete="off" spellcheck="false" />
-			<div class="hint">Used in live mode. Leave empty to read BenchUp's local pairing token, or paste it from Settings → Agent connection.</div>
-		</div>
-
-		<div class="field">
-			<label for="bridgePort">Bridge port</label>
-			<input id="bridgePort" data-setting="bridgePort" type="text" inputmode="numeric" placeholder="47615 (default)" autocomplete="off" spellcheck="false" />
-			<div class="hint">Optional. Only needed when you changed BENCHUP_BRIDGE_PORT in BenchUp.</div>
-		</div>
-
-		<div class="note">
-			<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.
-		</div>
+		<details id="global-panel" class="panel">
+			<summary>Connection &amp; plugin settings</summary>
+			<div class="field">
+				<label for="mode">Connection mode</label>
+				<select id="mode" data-global-setting="mode">
+					<option value="live">Live (project open in BenchUp)</option>
+					<option value="file">File (edit a .bup file)</option>
+				</select>
+				<div class="hint">Live mode updates the open BenchUp project immediately; file mode edits a saved project file.</div>
+			</div>
+			<div class="field">
+				<label for="benchupPath">BenchUp binary</label>
+				<input id="benchupPath" data-global-setting="benchupPath" type="text" placeholder="auto: ~/.cargo/bin/benchup" autocomplete="off" spellcheck="false" />
+				<div class="hint">Leave empty to find <code>benchup</code> automatically, or enter an absolute path.</div>
+			</div>
+			<div class="field">
+				<label for="projectPath">Project file</label>
+				<input id="projectPath" data-global-setting="projectPath" type="text" placeholder="/path/to/project.bup" autocomplete="off" spellcheck="false" />
+				<div class="hint">Used in file mode. BenchUp 0.7.1+ reloads the file about a second after each change.</div>
+			</div>
+			<div class="field">
+				<label for="agentToken">Agent pairing token</label>
+				<input id="agentToken" data-global-setting="agentToken" type="password" placeholder="auto: BenchUp's agent-link.token" autocomplete="off" spellcheck="false" />
+				<div class="hint">Used in live mode. Leave empty to read BenchUp's local pairing token, or paste it from Settings → Agent connection.</div>
+			</div>
+			<div class="field">
+				<label for="bridgePort">Bridge port</label>
+				<input id="bridgePort" data-global-setting="bridgePort" type="text" inputmode="numeric" placeholder="47615 (default)" autocomplete="off" spellcheck="false" />
+				<div class="hint">Optional. Only needed when you changed BENCHUP_BRIDGE_PORT in BenchUp.</div>
+			</div>
+			<div class="field">
+				<label for="docsUrl">Action docs URL</label>
+				<input id="docsUrl" data-global-setting="docsUrl" type="text" placeholder="https://suhlig.github.io/streamdeck-benchup/actions.html" autocomplete="off" spellcheck="false" />
+				<div class="hint">Long-pressing any BenchUp key opens this page at the action's section. A local <code>file://</code> URL works too.</div>
+			</div>
+			<div class="note">
+				<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.
+			</div>
+		</details>
 
 		<div id="connection" class="connection" role="status"></div>
 
 		<script>
 			(() => {
-				const fields = Array.from(document.querySelectorAll("[data-setting]"));
+				const globalFields = Array.from(document.querySelectorAll("[data-global-setting]"));
+				const actionFields = Array.from(document.querySelectorAll("[data-action-setting]"));
 				const connectionLabel = document.getElementById("connection");
+				const globalPanel = document.getElementById("global-panel");
 				let socket;
 				let propertyInspectorUuid;
-				let actionId;
-				let saveTimer;
+				let actionUuid = "";
+				let actionContext;
+				let globalSaveTimer;
+				let actionSaveTimer;
 
-				function readSettings() {
+				const KIND_BY_PRESET = {
+					"shelf-groove": "tongue_groove",
+					"mortise-tenon": "mortise_tenon",
+					"dovetail": "dovetail",
+					finger: "finger",
+					"half-lap": "half_lap",
+					rabbet: "rabbet",
+				};
+
+				function readGlobalSettings() {
 					const settings = {};
-					for (const field of fields) {
-						const key = field.dataset.setting;
+					for (const field of globalFields) {
+						const key = field.dataset.globalSetting;
 						const value = field.value.trim();
 						if (value.length > 0) {
 							settings[key] = value;
 						}
+					}
+					return settings;
+				}
+
+				function currentSection() {
+					return document.querySelector("[data-action-section]:not([hidden])");
+				}
+
+				function readActionSettings() {
+					const section = currentSection();
+					if (!section) {
+						return {};
+					}
+					const settings = {};
+					for (const field of section.querySelectorAll("[data-action-setting]")) {
+						const key = field.dataset.actionSetting;
+						if (field.type === "checkbox") {
+							if (field.checked) {
+								settings[key] = true;
+							}
+							continue;
+						}
+						const raw = field.value.trim();
+						if (raw.length === 0) {
+							continue;
+						}
+						if (field.type === "number") {
+							const value = Number(raw);
+							if (Number.isFinite(value)) {
+								settings[key] = value;
+							}
+							continue;
+						}
+						settings[key] = raw;
 					}
 					return settings;
 				}
@@ -172,16 +480,69 @@
 					document.getElementById("bridgePort").disabled = !isLive;
 				}
 
-				function applySettings(settings) {
+				function updateActionVisibility() {
+					const presetField = document.getElementById("jointPreset");
+					if (!presetField) {
+						return;
+					}
+					const preset = presetField.value || "shelf-groove";
+					const customRow = document.querySelector('[data-when-preset="custom"]');
+					if (customRow) {
+						customRow.hidden = preset !== "custom";
+					}
+					const kind = preset === "custom" ? document.getElementById("jointKind").value || "tongue_groove" : KIND_BY_PRESET[preset] || "tongue_groove";
+					for (const field of document.querySelectorAll("[data-kind]")) {
+						const kinds = (field.dataset.kind || "").split(/\s+/);
+						field.hidden = !kinds.includes(kind);
+					}
+				}
+
+				function applyGlobalSettings(settings) {
 					const values = settings && typeof settings === "object" ? settings : {};
-					for (const field of fields) {
-						const key = field.dataset.setting;
+					for (const field of globalFields) {
+						const key = field.dataset.globalSetting;
 						const value = typeof values[key] === "string" ? values[key] : "";
 						if (field.value !== value) {
 							field.value = value;
 						}
 					}
 					updateFieldState();
+				}
+
+				function applyActionSettings(settings) {
+					const values = settings && typeof settings === "object" ? settings : {};
+					for (const field of actionFields) {
+						const key = field.dataset.actionSetting;
+						const value = values[key];
+						if (field.type === "checkbox") {
+							field.checked = value === true || value === "true";
+						} else {
+							const text = typeof value === "string" || typeof value === "number" ? String(value) : "";
+							if (field.value !== text) {
+								field.value = text;
+							}
+						}
+					}
+					updateActionVisibility();
+				}
+
+				function syncSections() {
+					let matched = false;
+					for (const section of document.querySelectorAll("[data-action-section]")) {
+						const match = section.dataset.actionSection === actionUuid;
+						section.hidden = !match;
+						if (match) {
+							matched = true;
+						}
+					}
+					const unknown = document.querySelector("[data-action-unknown]");
+					if (unknown) {
+						unknown.hidden = matched;
+					}
+					if (globalPanel) {
+						globalPanel.open = !matched;
+					}
+					updateActionVisibility();
 				}
 
 				function send(payload) {
@@ -191,32 +552,65 @@
 					socket.send(JSON.stringify(payload));
 				}
 
-				function saveSettings(immediate = false) {
-					clearTimeout(saveTimer);
+				function saveGlobalSettings(immediate = false) {
+					clearTimeout(globalSaveTimer);
 					const commit = () => {
-						const payload = readSettings();
 						const message = {
 							event: "setGlobalSettings",
 							context: propertyInspectorUuid,
-							payload,
+							payload: readGlobalSettings(),
 						};
-						if (actionId) {
-							message.action = actionId;
+						if (actionUuid) {
+							message.action = actionUuid;
 						}
 						send(message);
 					};
 					if (immediate) {
 						commit();
 					} else {
-						saveTimer = setTimeout(commit, 250);
+						globalSaveTimer = setTimeout(commit, 250);
 					}
 				}
 
-				for (const field of fields) {
-					field.addEventListener("input", () => saveSettings(false));
+				function saveActionSettings(immediate = false) {
+					if (!actionUuid || !actionContext) {
+						return;
+					}
+					clearTimeout(actionSaveTimer);
+					const commit = () => {
+						send({
+							event: "setSettings",
+							action: actionUuid,
+							context: actionContext,
+							payload: readActionSettings(),
+						});
+					};
+					if (immediate) {
+						commit();
+					} else {
+						actionSaveTimer = setTimeout(commit, 250);
+					}
+				}
+
+				for (const field of globalFields) {
+					field.addEventListener("input", () => {
+						updateFieldState();
+						saveGlobalSettings(false);
+					});
 					field.addEventListener("change", () => {
 						updateFieldState();
-						saveSettings(true);
+						saveGlobalSettings(true);
+					});
+				}
+
+				for (const field of actionFields) {
+					field.addEventListener("input", () => {
+						updateActionVisibility();
+						saveActionSettings(false);
+					});
+					field.addEventListener("change", () => {
+						updateActionVisibility();
+						saveActionSettings(true);
 					});
 				}
 
@@ -224,23 +618,29 @@
 					propertyInspectorUuid = uuid;
 					try {
 						const parsed = actionInfo ? JSON.parse(actionInfo) : undefined;
-						actionId = parsed && parsed.action ? parsed.action : undefined;
+						actionUuid = parsed && typeof parsed.action === "string" ? parsed.action : "";
+						actionContext = parsed && typeof parsed.context === "string" ? parsed.context : undefined;
 					} catch {
-						actionId = undefined;
+						actionUuid = "";
+						actionContext = undefined;
 					}
+					syncSections();
 
 					socket = new WebSocket(`ws://127.0.0.1:${port}`);
 					socket.onopen = () => {
 						connectionLabel.textContent = "";
 						send({ event: eventName, uuid: propertyInspectorUuid });
-						const request = {
+						const globalRequest = {
 							event: "getGlobalSettings",
 							context: propertyInspectorUuid,
 						};
-						if (actionId) {
-							request.action = actionId;
+						if (actionUuid) {
+							globalRequest.action = actionUuid;
 						}
-						send(request);
+						send(globalRequest);
+						if (actionUuid && actionContext) {
+							send({ event: "getSettings", action: actionUuid, context: actionContext });
+						}
 					};
 					socket.onmessage = (message) => {
 						let event;
@@ -250,7 +650,10 @@
 							return;
 						}
 						if (event.event === "didReceiveGlobalSettings") {
-							applySettings(event.payload && event.payload.settings);
+							applyGlobalSettings(event.payload && event.payload.settings);
+						}
+						if (event.event === "didReceiveSettings") {
+							applyActionSettings(event.payload && event.payload.settings);
 						}
 					};
 					socket.onerror = () => {

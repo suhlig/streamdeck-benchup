@@ -1,17 +1,22 @@
-import streamDeck, { action, SingletonAction, type KeyDownEvent, type WillAppearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elgato/streamdeck";
 
 import { getBenchUp } from "../settings.js";
+import { BenchUpKeyAction } from "./base.js";
 import { failAction } from "./helpers.js";
 
 @action({ UUID: "it.uhlig.benchup.undo" })
-export class UndoAction extends SingletonAction {
+export class UndoAction extends BenchUpKeyAction {
+	constructor() {
+		super("undo");
+	}
+
 	override onWillAppear(ev: WillAppearEvent): void {
 		if (ev.action.isKey()) {
 			void ev.action.setTitle("Undo").catch(() => undefined);
 		}
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
 			const { client } = await getBenchUp();
 			const result = await client.undo(false);

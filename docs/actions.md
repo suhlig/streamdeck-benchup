@@ -1,0 +1,146 @@
+# BenchUp Stream Deck actions
+
+This page is the long-form guide to the BenchUp Stream Deck plugin. The README gives the short version; this page explains the furniture-making workflow, every key, its settings, and the limits worth knowing.
+
+## Through a furniture maker's eyes
+
+A furniture maker uses BenchUp at two rhythms. When designing, the mouse and keyboard draw boards, type numbers, and move the camera. Between those edits are the repeated choices that make a piece furniture rather than a pile of boxes: which joint goes where, how a shelf enters a side, how far a rail sits back from a leg, how many copies of a shelf are needed, how they should be spaced, which way the grain runs, which stock a board comes from, and whether the model is still sound.
+
+Those choices are what the Stream Deck replaces. Each key is a small, physical answer to a question you have already decided in your head. You select the two boards that meet and press **Shelf Groove** or **Dovetail**; you select one shelf and press **Copy**; you select the shelves and press **Distribute**; you press **Nudge Z −1** to bring a drawer front gap down to two millimetres; you press **Grain X** on shelves and **Grain Z** on sides; you press **Check Model** to turn the key green, amber, or red. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
+
+The deck is also deliberate about what it leaves alone. It does not create boards from nothing, type dimensions, navigate the 3D view, or show a full cut-list table. Those tasks belong to the editor, a keyboard, or an exported report. What remains on the deck is what a key press does better than a menu: one consistent decision, one undo step, immediate feedback.
+
+**A bookcase.** Draw the carcass and one shelf. Select the shelf and press **Copy** as many times as you need shelves; each press is one copy and one undo step. Select all shelves and press **Distribute** with Z selected. The key finds the inner faces of the bottom and top boards and reports the resulting gap. Select a shelf and a side, press **Add Joint** with the shelf-groove preset, and read the key: green means the tongue-and-groove was added and the new model check is clean; amber **Flip A/B?** means the roles look reversed and **Flip Joint** corrects them in one press. Finally **Check Model** turns green before **Cut List** is consulted.
+
+**A table.** Select an apron and a leg, press the mortise-and-tenon key, and check the key. Tenon depth and the 5–10 mm setback are still geometry decisions made in the editor; **Nudge Y −5** handles the small correction quickly if the apron sits proud of the leg. **Half-lap** is available for frame corners, and **Grain Z** marks legs and sides so the cut list is right.
+
+**A drawer.** Build one drawer box, select the side and front and press **Dovetail**. Select the box parts and copy them up by the front height plus the gap with a configured **Copy** key. Use **Nudge Z** keys to trim an inset front gap to two or three millimetres, and a **Material** key to set the drawer's stock plus grain and tag in one step. **Grain** before copying saves repeating it on every copy.
+
+**A run of slats or dividers.** Set one board, give it a **Copy** key with the pitch as its offset, press it to repeat, then **Distribute** the run if the ends should be equalised. **Check Model** catches overlaps or missing joints introduced by the repetition.
+
+**Quoting and review.** When the model is sound, **Cut List** and **Estimate** answer the office questions: how many pieces and how much material, how many work hours. They are not design-time keys, which is why they live off the main page in a secondary folder or page when you want them immediately available.
+
+Production work follows the same order in miniature: add the joint, check it, repeat the part, space the parts, and keep the grain and material honest. The stream of small decisions is where the deck earns its place; everything else stays in the editor.
+
+## Notes that apply to every key
+
+Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for at least 500 ms, then release) opens the documentation for that action in your default browser instead of running it. The docs URL defaults to the published page at `https://suhlig.github.io/streamdeck-benchup/actions.html`, with the action's section anchor appended, and can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` path. Actions run on key release so the long press can be distinguished without running both behaviours.
+
+A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
+
+Selection-aware keys read the current selection from BenchUp. Make the selection in the editor before pressing the key.
+
+## Undo
+
+Undoes the last BenchUp change. One press equals one change made in the app or one batch made by another key. No per-action settings. Long press opens this section.
+
+## Redo
+
+Redoes the last undone change. Kept as the partner of Undo on the 5×3 page; if a page is tight, it is the natural action to move to a secondary page. No per-action settings. Long press opens this section.
+
+## Check Model
+
+Runs `check_model` and shows the result as a badge: green **OK** with the board count, amber **WARN** with the warning count, or red **ERR** with the error count. Passing also flashes the key's OK indicator; a failing check alerts. Full issue details are available in BenchUp's model check panel. No per-action settings. The key reflects the model at the moment it was pressed, so press it after a batch of changes; refreshing it automatically after deck edits and jumping to the first issue with `select` are planned follow-ups.
+
+## Cut List
+
+Runs `get_cut_list` and shows piece count and total material area on the key, while the full breakdown is written to the plugin log. The key is a quick sanity readout, not a shop-floor cut sheet; exporting or copying a usable list is on the roadmap. No per-action settings. Keeping it on the main page is optional; many makers prefer it on a reports page.
+
+## Estimate
+
+Runs `get_estimate` and shows board count and elapsed work time on the key, with the full result logged. Use it when quoting or planning finishing time, not during modeling. No per-action settings. It is not on the shipped 5×3 main page; place it in a reports folder or page when needed.
+
+## Bridge Status
+
+Shows whether the plugin can reach BenchUp in Live or File mode, with the project name, and cycles a refresh when pressed. It polls every 10 seconds while visible. No per-action settings. Connectivity is better read from a failed action's error alert than from a permanent key, so this action is not on the shipped main page; it remains useful on a setup page or while diagnosing the agent connection. Long press opens this section.
+
+## Add Joint
+
+Adds a wood joint between exactly two selected boards in one batch with a `check_model {"only_new":true}` validation pass. The key badge shows the configured joint short name and its result.
+
+Settings:
+
+- **Preset** — Shelf groove (`tongue_groove`), Mortise & tenon (`mortise_tenon`), Dovetail (`dovetail`), Finger joint (`finger`), Half-lap (`half_lap`), Rabbet (`rabbet`), or Custom.
+- **Joint kind** — shown for Custom; chooses the CLI joint kind explicitly.
+- **Swap A/B roles** — reverses the role guess when your assembly is unusual.
+- **Overrides** (optional) — width ratio, height ratio, dovetail count, finger count, taper degrees, clearance mm, trim (`none`, `a`, or `b`), and kept end (`lower` or `upper`). Blank fields use the preset default.
+
+Preset defaults follow BenchUp's woodworking recipes where they differ from the CLI defaults: mortise & tenon uses width ratio 0.33 and height ratio 0.75; dovetail uses four dovetails, width ratio 0.5, and 8° taper; finger uses four fingers. Shelf groove and rabbet use BenchUp's defaults unless overridden.
+
+Role heuristic: the thinner board is assumed to be A, the one that enters the other (shelf into side, apron into leg, back into side, drawer side into front). Equal thickness falls back to the smaller-volume board. If the new-check result contains `joint_roles_reversed`, the key shows **Flip A/B?** in amber and alerts; press the **Flip Joint** key rather than undoing and re-adding.
+
+The boards must overlap where they meet because the overlap is the joint depth, and they must be at the same group level. Selecting a joint, a dimension, or more than two boards produces an alert and a hint on the key.
+
+## Flip Joint
+
+Swaps the A and B roles of the selected joint, or of the joint whose two boards are both selected, keeping the joint's kind and settings and re-picking the orientation. Use it after **Add Joint** reports **Flip A/B?**, or independently when **Check Model** reports `joint_roles_reversed`. No per-action settings. Selection must be a joint or both boards joined by it; one board alone is not enough because it may carry several joints.
+
+## Copy
+
+Copies every selected object or component instance by a configured offset. One press batches all `create_copy` calls into one undo step. The key badge shows the compact offset (`+100 Z`).
+
+Settings:
+
+- **Offset X** — millimetres along width, default 0.
+- **Offset Y** — millimetres along depth, default 0.
+- **Offset Z** — millimetres along height, default 100 when no offset field is set.
+
+Leave all three offset fields empty to use the default `[0, 0, 100]`. Once any offset field is filled, empty fields count as zero, so an X-only key copies horizontally. A zero offset is refused. Joints inside a copied group or component come along; joints to boards outside the copied object do not, which is BenchUp's copy behaviour. Use several keys with different offsets for different repeat pitches, or one key for a shelf pitch and another for a drawer-front pitch.
+
+## Nudge
+
+Moves every selected object by a signed distance along one axis, in one `move` call. Joints follow the boards.
+
+Settings:
+
+- **Axis** — X (width), Y (depth), or Z (height), default Z.
+- **Distance** — signed millimetres, default −1.
+
+Typical keys are Z −1 and Z +1 for drawer-front gaps, Y ±5 for rail setbacks, and X or Z for small fitting corrections. A zero distance is refused. Place as many Nudge keys as the page allows; each is independently configured.
+
+## Distribute
+
+Spaces selected boards evenly along one axis. Select at least two boards, then press the key. The badge shows the resulting gap in millimetres and the axis with the item count.
+
+Settings:
+
+- **Axis** — X, Y, or Z, default Z.
+- **Mode** — equal gaps or equal centres, default equal gaps.
+- **Ends** — leave a gap at each end, or flush with the ends, default leave a gap.
+- **From / To** — optional millimetre bounds; leave both empty to auto-detect from the enclosing carcass.
+
+With auto detection, the action looks at the nearest unselected boards below and above the selection along the chosen axis whose extents overlap the selection on the other two axes, then uses their inner faces as the bounds. For shelves inside a carcass that is the inside of the bottom and the inside of the top. If the surrounding boards cannot be found, the key alerts and asks for explicit From/To values. Selected boards are sorted by their centre along the axis before the call, so the selection order in the editor does not matter.
+
+## Grain
+
+Sets the grain direction of all selected boards along one axis, so cut lists, estimates, and downstream shop work see the correct orientation. Typical use: **Grain X** for shelves, tops, and rails; **Grain Z** for sides, legs, and stiles.
+
+Settings:
+
+- **Axis** — X, Y, or Z, default X.
+
+No batch is required for a single setting. Long press opens this section.
+
+## Material
+
+Applies the configured stock material, grain, and tag changes to all selected boards in one batch and one undo step. The key label shows the material name, tag, or grain depending on what is configured.
+
+Settings:
+
+- **Stock material name** — matched case-insensitively against the project's stock materials. A UUID is also accepted as an exact material id. Leave empty when only grain or tag changes are wanted.
+- **Grain** — leave unchanged, X, Y, or Z; default leave unchanged.
+- **Tag** — optional tag name; BenchUp creates the tag when missing.
+
+A material key with no name, no grain, and no tag is refused. If the name is not found, the key shows an error and the hint lists the available stock material names. Because names must be unique to be unambiguous, use the UUID form if a project has two stock materials with the same name and different sizes. Applying material, grain, and tag together is one undo step, which makes a single key a complete finishing preset for a part.
+
+## The shipped 5×3 profile
+
+The repository includes `profiles/BenchUp.streamDeckProfile` with this main page:
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Undo | Redo | Check Model | Cut List | Grain X |
+| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
+| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Material |
+
+Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.

@@ -6,6 +6,7 @@ export type StoredSettings = {
 	projectPath?: string;
 	agentToken?: string;
 	bridgePort?: string;
+	docsUrl?: string;
 };
 
 export type BenchUpConfig = {

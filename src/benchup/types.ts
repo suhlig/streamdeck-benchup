@@ -1,3 +1,40 @@
+export type Vec3 = [number, number, number];
+
+export type Bounds = {
+	min?: number[];
+	max?: number[];
+	size?: number[];
+};
+
+export type SceneObject = {
+	id: number;
+	name?: string;
+	kind?: string;
+	parent?: number | null;
+	bounds_mm?: Bounds;
+	size_mm?: number[];
+	grain?: string | null;
+	material?: string | null;
+	tag?: string | null;
+	definition?: string | null;
+};
+
+export type SceneJoint = {
+	id: number;
+	a?: number;
+	b?: number;
+	kind?: string;
+};
+
+export type StockMaterial = {
+	id: string;
+	name?: string;
+	thickness_mm?: number;
+	width_mm?: number;
+	length_mm?: number;
+	note?: string;
+};
+
 export type SceneResult = {
 	ok?: boolean;
 	project?: {
@@ -8,7 +45,18 @@ export type SceneResult = {
 		name?: string;
 	};
 	selection?: unknown[];
+	objects?: SceneObject[];
+	joints?: SceneJoint[];
+	stock_catalog?: StockMaterial[];
 	object_count?: number;
+	listed_count?: number;
+	selection_total?: number;
+};
+
+export type SelectionResult = {
+	ok?: boolean;
+	selection?: unknown[];
+	objects?: SceneObject[];
 };
 
 export type CheckIssue = {
@@ -25,6 +73,8 @@ export type CheckModelResult = {
 	errors?: number;
 	warnings?: number;
 	issues?: CheckIssue[];
+	existing_issues?: number;
+	existing_by_kind?: Record<string, number>;
 	joints?: {
 		failing?: unknown[];
 		ok?: number;
@@ -77,3 +127,95 @@ export type UndoResult = {
 	redone?: string;
 };
 
+export type BatchCall = {
+	tool: string;
+	arguments?: Record<string, unknown>;
+};
+
+export type BatchResult<T = Record<string, unknown>> = {
+	ok?: boolean;
+	results?: T[];
+};
+
+export type JointKind = "mortise_tenon" | "half_lap" | "tongue_groove" | "rabbet" | "dovetail" | "finger";
+
+export type JointParams = {
+	depth_axis?: number;
+	width_axis?: number;
+	width_ratio?: number;
+	height_ratio?: number;
+	fingers?: number;
+	dovetails?: number;
+	taper_degrees?: number;
+	clearance_mm?: number;
+	trim?: "none" | "a" | "b";
+	keep_end?: "lower" | "upper";
+	trim_axis?: number;
+};
+
+export type AddJointResult = {
+	ok?: boolean;
+	joint_id?: number;
+	a?: number;
+	b?: number;
+	orientation?: {
+		depth_axis?: number;
+		width_axis?: number;
+	};
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type FlipJointResult = {
+	ok?: boolean;
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type CreateCopyResult = {
+	ok?: boolean;
+	created?: number[];
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type MoveResult = {
+	ok?: boolean;
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type DistributeResult = {
+	ok?: boolean;
+	gap_mm?: number;
+	modified?: number[];
+	positions?: Array<{
+		id: number;
+		min_mm?: number;
+		max_mm?: number;
+	}>;
+};
+
+export type ListStockMaterialsResult = {
+	ok?: boolean;
+	materials?: StockMaterial[];
+	note?: string;
+};
+
+export type SetGrainResult = {
+	ok?: boolean;
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type SetMaterialResult = {
+	ok?: boolean;
+	modified?: number[];
+	objects?: SceneObject[];
+};
+
+export type TagResult = {
+	ok?: boolean;
+	modified?: number[];
+	objects?: SceneObject[];
+};

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-19
+- Superseded in part by: [ADR 0002](0002-stream-deck-action-portfolio.md), [ADR 0003](0003-selection-aware-p1-actions.md), [ADR 0004](0004-short-and-long-press-docs.md)
 
 ## Context
 

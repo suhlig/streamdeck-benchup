@@ -1,12 +1,17 @@
-import streamDeck, { action, SingletonAction, type KeyDownEvent, type WillAppearEvent } from "@elgato/streamdeck";
+import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elgato/streamdeck";
 
 import type { CheckModelResult } from "../benchup/types.js";
 import { describeError, shortError } from "../benchup/errors.js";
 import { badgeImage } from "../render/badge.js";
 import { getBenchUp } from "../settings.js";
+import { BenchUpKeyAction } from "./base.js";
 
 @action({ UUID: "it.uhlig.benchup.check-model" })
-export class CheckModelAction extends SingletonAction {
+export class CheckModelAction extends BenchUpKeyAction {
+	constructor() {
+		super("check-model");
+	}
+
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
 		if (!ev.action.isKey()) {
 			return;
@@ -23,7 +28,7 @@ export class CheckModelAction extends SingletonAction {
 			.catch(() => undefined);
 	}
 
-	override async onKeyDown(ev: KeyDownEvent): Promise<void> {
+	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
 			const { client } = await getBenchUp();
 			const result = await client.callTool<CheckModelResult>("check_model", {});

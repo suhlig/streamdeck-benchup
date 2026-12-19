@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "BenchUp",
-	"Version": "0.1.0.0",
+	"Version": "0.2.0.0",
 	"Author": "Steffen Uhlig",
-	"Description": "Control BenchUp from your Stream Deck with undo/redo, model checks, cut lists, build estimates, and bridge status.",
+	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, cut lists, build estimates, and bridge status.",
 	"UUID": "it.uhlig.benchup",
 	"SDKVersion": 3,
 	"CodePath": "bin/plugin.js",
@@ -33,7 +33,7 @@
 			"Name": "Undo",
 			"UUID": "it.uhlig.benchup.undo",
 			"Icon": "imgs/actions/undo/icon",
-			"Tooltip": "Undo the last BenchUp change.",
+			"Tooltip": "Undo the last BenchUp change. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": true,
 			"States": [
@@ -50,7 +50,7 @@
 			"Name": "Redo",
 			"UUID": "it.uhlig.benchup.redo",
 			"Icon": "imgs/actions/redo/icon",
-			"Tooltip": "Redo the last undone BenchUp change.",
+			"Tooltip": "Redo the last undone BenchUp change. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": true,
 			"States": [
@@ -67,7 +67,7 @@
 			"Name": "Check Model",
 			"UUID": "it.uhlig.benchup.check-model",
 			"Icon": "imgs/actions/check/icon",
-			"Tooltip": "Run BenchUp's model check and show errors, warnings, and board counts.",
+			"Tooltip": "Run BenchUp's model check and show errors, warnings, and board counts. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": true,
 			"States": [
@@ -81,7 +81,7 @@
 			"Name": "Cut List",
 			"UUID": "it.uhlig.benchup.cut-list",
 			"Icon": "imgs/actions/cut-list/icon",
-			"Tooltip": "Summarize the cut list on the key and log the full breakdown.",
+			"Tooltip": "Summarize the cut list on the key and log the full breakdown. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": true,
 			"States": [
@@ -98,7 +98,7 @@
 			"Name": "Estimate",
 			"UUID": "it.uhlig.benchup.estimate",
 			"Icon": "imgs/actions/estimate/icon",
-			"Tooltip": "Summarize build time and wood usage on the key and log the full estimate.",
+			"Tooltip": "Summarize build time and wood usage on the key and log the full estimate. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": true,
 			"States": [
@@ -111,17 +111,114 @@
 				}
 			]
 		},
-
 		{
 			"Name": "Bridge Status",
 			"UUID": "it.uhlig.benchup.status",
 			"Icon": "imgs/actions/status/icon",
-			"Tooltip": "Shows whether the Stream Deck plugin can reach BenchUp.",
+			"Tooltip": "Shows whether the Stream Deck plugin can reach BenchUp. Long press opens the documentation.",
 			"Controllers": ["Keypad"],
 			"SupportedInMultiActions": false,
 			"States": [
 				{
 					"Image": "imgs/actions/status/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Add Joint",
+			"UUID": "it.uhlig.benchup.add-joint",
+			"Icon": "imgs/actions/add-joint/icon",
+			"Tooltip": "Add a wood joint between the two selected boards using the configured preset. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/add-joint/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Flip Joint",
+			"UUID": "it.uhlig.benchup.flip-joint",
+			"Icon": "imgs/actions/flip-joint/icon",
+			"Tooltip": "Swap the A and B roles of the selected joint, or of the joint between two selected boards. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/flip-joint/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Copy",
+			"UUID": "it.uhlig.benchup.copy",
+			"Icon": "imgs/actions/copy/icon",
+			"Tooltip": "Copy the selected objects by the configured offset. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/copy/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Distribute",
+			"UUID": "it.uhlig.benchup.distribute",
+			"Icon": "imgs/actions/distribute/icon",
+			"Tooltip": "Space the selected boards evenly along an axis between the surrounding boards. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/distribute/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Nudge",
+			"UUID": "it.uhlig.benchup.nudge",
+			"Icon": "imgs/actions/nudge/icon",
+			"Tooltip": "Move the selected objects by the configured distance along one axis. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/nudge/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Grain",
+			"UUID": "it.uhlig.benchup.grain",
+			"Icon": "imgs/actions/grain/icon",
+			"Tooltip": "Set the grain direction of the selected boards to the configured axis. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/grain/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Material",
+			"UUID": "it.uhlig.benchup.material",
+			"Icon": "imgs/actions/material/icon",
+			"Tooltip": "Assign a stock material, grain and tag preset to the selected boards in one undo step. Long press opens the documentation.",
+			"Controllers": ["Keypad"],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/material/key",
 					"ShowTitle": false
 				}
 			]
