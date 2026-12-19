@@ -6,13 +6,13 @@ This page is the long-form guide to the BenchUp Stream Deck plugin. The README g
 
 A furniture maker uses BenchUp at two rhythms. When designing, the mouse and keyboard draw boards, type numbers, and move the camera. Between those edits are the repeated choices that make a piece furniture rather than a pile of boxes: which joint goes where, how a shelf enters a side, how far a rail sits back from a leg, how many copies of a shelf are needed, how they should be spaced, which way the grain runs, which stock a board comes from, and whether the model is still sound.
 
-Those choices are what the Stream Deck replaces. Each key is a small, physical answer to a question you have already decided in your head. You select the two boards that meet and press **Shelf Groove** or **Dovetail**; you select one shelf and press **Copy**; you select the shelves and press **Distribute**; you press **Nudge Z −1** to bring a drawer front gap down to two millimetres; you press **Grain X** on shelves and **Grain Z** on sides; you press **Check Model** to turn the key green, amber, or red. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
+Those choices are what the Stream Deck replaces. Each key is a small, physical answer to a question you have already decided in your head. You select the two boards that meet and press **Shelf Groove** or **Dovetail**; you select one shelf and press **Copy**; you select the shelves and press **Distribute**; you press **Nudge Z −1** to bring a drawer front gap down to two millimetres; you press **Grain** on shelves for X and double-press it to cycle to Z for sides; you press **Check Model** to turn the key green, amber, or red. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
 
 The deck is also deliberate about what it leaves alone. It does not create boards from nothing, type dimensions, navigate the 3D view, or show a full cut-list table. Those tasks belong to the editor, a keyboard, or an exported report. What remains on the deck is what a key press does better than a menu: one consistent decision, one undo step, immediate feedback.
 
 **A bookcase.** Draw the carcass and one shelf. Select the shelf and press **Copy** as many times as you need shelves; each press is one copy and one undo step. Select all shelves and press **Distribute** with Z selected. The key finds the inner faces of the bottom and top boards and reports the resulting gap. Select a shelf and a side, press **Add Joint** with the shelf-groove preset, and read the key: green means the tongue-and-groove was added and the new model check is clean; amber **Flip A/B?** means the roles look reversed and **Flip Joint** corrects them in one press. Finally **Check Model** turns green before **Cut List** is consulted.
 
-**A table.** Select an apron and a leg, press the mortise-and-tenon key, and check the key. Tenon depth and the 5–10 mm setback are still geometry decisions made in the editor; **Nudge Y −5** handles the small correction quickly if the apron sits proud of the leg. **Half-lap** is available for frame corners, and **Grain Z** marks legs and sides so the cut list is right.
+**A table.** Select an apron and a leg, press the mortise-and-tenon key, and check the key. Tenon depth and the 5–10 mm setback are still geometry decisions made in the editor; **Nudge Y −5** handles the small correction quickly if the apron sits proud of the leg. **Half-lap** is available for frame corners, and **Grain** cycled to Z marks legs and sides so the cut list is right.
 
 **A drawer.** Build one drawer box, select the side and front and press **Dovetail**. Select the box parts and copy them up by the front height plus the gap with a configured **Copy** key. Use **Nudge Z** keys to trim an inset front gap to two or three millimetres, and a **Material** key to set the drawer's stock plus grain and tag in one step. **Grain** before copying saves repeating it on every copy.
 
@@ -36,7 +36,7 @@ Undoes the last BenchUp change. One press equals one change made in the app or o
 
 ## Redo
 
-Redoes the last undone change. Kept as the partner of Undo on the 5×3 page; if a page is tight, it is the natural action to move to a secondary page. No per-action settings. Long press opens this section.
+Redoes the last undone change. Kept as the partner of Undo on the main 5×3 page; if a page is tight, it is the natural action to move to a secondary page. No per-action settings. Long press opens this section.
 
 ## Check Model
 
@@ -113,11 +113,13 @@ With auto detection, the action looks at the nearest unselected boards below and
 
 ## Grain
 
-Sets the grain direction of all selected boards along one axis, so cut lists, estimates, and downstream shop work see the correct orientation. Typical use: **Grain X** for shelves, tops, and rails; **Grain Z** for sides, legs, and stiles.
+Sets the grain direction of all selected boards along one axis, so cut lists, estimates, and downstream shop work see the correct orientation. Typical use: **Grain** at X for shelves, tops, and rails; double press it to cycle to Z for sides, legs, and stiles.
+
+A short press applies the axis shown on the key. A double press cycles the key through X → Y → Z → X without changing the model, then the next short press applies the new axis. Long press opens this section. Stream Deck's plugin SDK has no native double-click event, so the plugin detects two quick short presses within 300 ms; only Grain waits that briefly before applying a single press. If the first click is held long enough, the long press opens docs instead. Using a double press to cycle avoids pressing through an unwanted axis and creating an extra undo step.
 
 Settings:
 
-- **Axis** — X, Y, or Z, default X.
+- **Axis** — X, Y, or Z, default X. The key starts on this axis; a double press advances and persists it.
 
 No batch is required for a single setting. Long press opens this section.
 
@@ -135,12 +137,24 @@ A material key with no name, no grain, and no tag is refused. If the name is not
 
 ## The shipped 5×3 profile
 
-The repository includes `profiles/BenchUp.streamDeckProfile` with this main page:
+The repository includes `profiles/BenchUp.streamDeckProfile` with two pages, **Main** and **Joinery**, so the joinery actions have a page of their own.
+
+Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | Cut List | Grain X |
-| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
-| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Material |
+| | | Material | | |
+| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
-Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
+Joinery page:
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
+| | | | | |
+| Main | | | | |
+
+The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; both are retitled for clarity and need no plugin settings. The joinery page holds the four common Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. Add other Add Joint presets such as Half-lap, Rabbet, or Custom on the joinery page in the Stream Deck app when needed.
+
+The Grain key in the profile starts on X; double press cycles it to Y and Z. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.

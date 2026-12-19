@@ -6,7 +6,7 @@ A Stream Deck plugin that controls [BenchUp](https://benchup.io) from a 5×3 Str
 
 A furniture maker uses BenchUp at two rhythms. The mouse and keyboard draw boards, type dimensions, and move the camera. Between those edits are the repeated choices that make a piece furniture: which joint goes where, how a shelf enters a side, how many copies of a shelf are needed, how they are spaced, how far a rail sits back from a leg, which way the grain runs, and whether the model is still sound.
 
-Those choices are what the Stream Deck replaces. Select the two boards that meet and press **Shelf Groove** or **Dovetail**; select a shelf and press **Copy**; select the run and press **Distribute**; press **Nudge Z −1** to close a drawer gap; press **Grain X** for shelves and **Grain Z** for sides; press **Check Model** to turn the key green, amber, or red. A bookcase becomes copy, distribute, groove, check. A table becomes mortise-and-tenon, flip if the roles look reversed, nudge the setback, check. A drawer becomes dovetail, copy by front height and gap, material and grain, check. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
+Those choices are what the Stream Deck replaces. Select the two boards that meet and press **Shelf Groove** or **Dovetail**; select a shelf and press **Copy**; select the run and press **Distribute**; press **Nudge Z −1** to close a drawer gap; press **Grain** on shelves for X and double-press it to cycle to Z for sides; press **Check Model** to turn the key green, amber, or red. A bookcase becomes copy, distribute, groove, check. A table becomes mortise-and-tenon, flip if the roles look reversed, nudge the setback, check. A drawer becomes dovetail, copy by front height and gap, material and grain, check. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
 
 The long version of this workflow, every key, its settings, and the limitations worth knowing are in [docs/actions.md](docs/actions.md#through-a-furniture-makers-eyes).
 
@@ -19,7 +19,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Copy** — duplicates selected boards, groups, or component instances by a configured offset in one undo step.
 - **Distribute** — spaces selected shelves or slats evenly between the surrounding boards, with auto-detected inner bounds or explicit From/To.
 - **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
-- **Grain** — sets grain direction along X, Y, or Z on the selection.
+- **Grain** — sets grain direction along X, Y, or Z on the selection; double press cycles the key's axis through X → Y → Z.
 - **Material** — applies a stock material name, grain, and tag preset to the selection in one batch and one undo step.
 - **Cut List** — summarizes piece count and material area on the key and logs the full result.
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
@@ -27,19 +27,29 @@ The long version of this workflow, every key, its settings, and the limitations 
 
 **Long press any BenchUp key** (hold for 500 ms, then release) to open that action's documentation instead of running it. The docs base URL defaults to the published actions site at `https://suhlig.github.io/streamdeck-benchup/actions/`, so a long press opens the action's own page (for example `actions/add-joint.html`). The base can be changed under **Action docs URL**, including to a local `file://` single-page file, where the plugin falls back to appending the action's `#anchor`.
 
-Estimate and Bridge Status remain in the plugin's action list for a reports or setup folder, but are not on the shipped main page.
+Estimate and Bridge Status remain in the plugin's action list for a reports or setup folder, but are not on the shipped pages.
 
 ## Included profile
 
-`profiles/BenchUp.streamDeckProfile` contains the 5×3 main page as a starting point:
+`profiles/BenchUp.streamDeckProfile` contains a 5×3 main page and a dedicated joinery page as a starting point.
+
+Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | Cut List | Grain X |
-| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
-| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Material |
+| | | Material | | |
+| Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
-The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
+Joinery page:
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
+| | | | | |
+| Main | | | | |
+
+The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page uses **Previous Page**, both retitled for clarity. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
 
 ## Requirements
 
@@ -101,4 +111,6 @@ npm run watch
 - [ADR 0002](docs/adr/0002-stream-deck-action-portfolio.md) — furniture-maker value proposition, kept and removed actions, P1/P2 scope, 5×3 layout.
 - [ADR 0003](docs/adr/0003-selection-aware-p1-actions.md) — selection handling, joint presets and roles, copy/nudge/distribute/material semantics, one-step batching.
 - [ADR 0004](docs/adr/0004-short-and-long-press-docs.md) — keyDown/keyUp gesture timing in place of a native long press, docs links, release-time execution.
+- [ADR 0005](docs/adr/0005-dedicated-joinery-page.md) — moving the joinery actions to a dedicated profile page reached with built-in page navigation.
+- [ADR 0006](docs/adr/0006-grain-axis-cycling.md) — double-press Grain axis cycling and its 300 ms gesture window.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

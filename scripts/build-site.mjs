@@ -6,23 +6,24 @@ import { Marked } from "marked";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputDirectory = path.join(root, "_site");
 const actionsSource = "docs/actions.md";
+const pluginIconsDirectory = path.join(root, "it.uhlig.benchup.sdPlugin/imgs/actions");
 const readmeSource = "README.md";
 const adrDirectory = "docs/adr";
 
 const actionPages = [
-	{ slug: "undo", title: "Undo" },
-	{ slug: "redo", title: "Redo" },
-	{ slug: "check-model", title: "Check Model" },
-	{ slug: "cut-list", title: "Cut List" },
-	{ slug: "estimate", title: "Estimate" },
-	{ slug: "bridge-status", title: "Bridge Status" },
-	{ slug: "add-joint", title: "Add Joint" },
-	{ slug: "flip-joint", title: "Flip Joint" },
-	{ slug: "copy", title: "Copy" },
-	{ slug: "nudge", title: "Nudge" },
-	{ slug: "distribute", title: "Distribute" },
-	{ slug: "grain", title: "Grain" },
-	{ slug: "material", title: "Material" },
+	{ slug: "undo", title: "Undo", icon: "undo" },
+	{ slug: "redo", title: "Redo", icon: "redo" },
+	{ slug: "check-model", title: "Check Model", icon: "check" },
+	{ slug: "cut-list", title: "Cut List", icon: "cut-list" },
+	{ slug: "estimate", title: "Estimate", icon: "estimate" },
+	{ slug: "bridge-status", title: "Bridge Status", icon: "status" },
+	{ slug: "add-joint", title: "Add Joint", icon: "add-joint" },
+	{ slug: "flip-joint", title: "Flip Joint", icon: "flip-joint" },
+	{ slug: "copy", title: "Copy", icon: "copy" },
+	{ slug: "nudge", title: "Nudge", icon: "nudge" },
+	{ slug: "distribute", title: "Distribute", icon: "distribute" },
+	{ slug: "grain", title: "Grain", icon: "grain" },
+	{ slug: "material", title: "Material", icon: "material" },
 ];
 
 const actionBySlug = new Map(actionPages.map((entry) => [entry.slug, entry]));
@@ -213,11 +214,21 @@ function titleFromMarkdown(markdown, fallback) {
 
 async function build() {
 	await rm(outputDirectory, { recursive: true, force: true });
-	await mkdir(path.join(outputDirectory, "actions"), { recursive: true });
+	await mkdir(path.join(outputDirectory, "actions/icons"), { recursive: true });
 	await mkdir(path.join(outputDirectory, "adr"), { recursive: true });
 	await mkdir(path.join(outputDirectory, "assets"), { recursive: true });
 
 	await cp(path.join(root, "docs/assets/site.css"), path.join(outputDirectory, "assets/site.css"));
+	for (const action of actionPages) {
+		await cp(
+			path.join(pluginIconsDirectory, action.icon, "icon.png"),
+			path.join(outputDirectory, "actions/icons", `${action.slug}.png`),
+		);
+		await cp(
+			path.join(pluginIconsDirectory, action.icon, "icon@2x.png"),
+			path.join(outputDirectory, "actions/icons", `${action.slug}@2x.png`),
+		);
+	}
 
 	const readme = await readFile(path.join(root, readmeSource), "utf8");
 	const indexBody = renderMarkdown(readme, readmeSource, "index.html");
@@ -245,6 +256,7 @@ async function build() {
 			actionDetails.push({
 				slug,
 				title: section.heading,
+				icon: action.icon,
 				markdown: section.markdown,
 				summary: summaryFromSection(section.markdown, actionsSource, `actions/${slug}.html`),
 			});
@@ -264,7 +276,8 @@ async function build() {
 	for (const action of actionDetails) {
 		const outputPath = `actions/${action.slug}.html`;
 		const pageMarkdown = action.markdown.replace(/^##\s+/, "# ");
-		const rendered = renderMarkdown(pageMarkdown, actionsSource, outputPath);
+		const icon = `<img class="action-icon" src="icons/${action.slug}.png" srcset="icons/${action.slug}@2x.png 2x" width="20" height="20" alt="" aria-hidden="true">`;
+		const rendered = renderMarkdown(pageMarkdown, actionsSource, outputPath).replace(/<h1([^>]*)>/, `<h1$1>${icon}`);
 		const body = `<div class="page-with-toc">
   ${actionSidebar(action.slug)}
   <div class="toc-content">
@@ -281,10 +294,10 @@ ${rendered}
 	const beforeHtml = renderMarkdown([preamble, ...otherBefore].join("\n\n"), actionsSource, "actions/index.html");
 	const afterHtml = renderMarkdown(otherAfter.join("\n\n"), actionsSource, "actions/index.html");
 	const directoryItems = actionDetails
-		.map(
-			(action) =>
-				`  <li><a href="${action.slug}.html"><strong>${escapeHtml(action.title)}</strong></a><span class="action-summary"> — ${escapeHtml(action.summary)}</span></li>`,
-		)
+		.map((action) => {
+			const icon = `<img class="action-icon" src="icons/${action.slug}.png" srcset="icons/${action.slug}@2x.png 2x" width="20" height="20" alt="" aria-hidden="true">`;
+			return `  <li>${icon}<a href="${action.slug}.html"><strong>${escapeHtml(action.title)}</strong></a><span class="action-summary"> — ${escapeHtml(action.summary)}</span></li>`;
+		})
 		.join("\n");
 	const directoryHtml = `<h2 id="actions">Actions</h2>
 <ul class="action-list">

@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-19
 - Supersedes in part: ADR 0001 (first action scope and follow-up roadmap)
+- Superseded in part by: ADR 0005 (joinery actions moved to a dedicated profile page)
 
 ## Context
 

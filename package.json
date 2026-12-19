@@ -1,15 +1,15 @@
 {
   "name": "streamdeck-benchup",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Stream Deck plugin for controlling BenchUp",
   "type": "module",
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart it.uhlig.benchup\"",
-    		"validate": "streamdeck validate it.uhlig.benchup.sdPlugin",
-    		"test": "vitest run",
-    		"docs:build": "node scripts/build-site.mjs"
+    "validate": "streamdeck validate it.uhlig.benchup.sdPlugin",
+    "test": "vitest run",
+    "docs:build": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "@elgato/streamdeck": "^3.0.8"

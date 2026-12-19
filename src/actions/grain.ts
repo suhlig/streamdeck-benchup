@@ -5,6 +5,7 @@ import { readSelectedObjects, type Axis } from "../benchup/selection.js";
 import type { SetGrainResult } from "../benchup/types.js";
 import { getBenchUp } from "../settings.js";
 import { BenchUpKeyAction } from "./base.js";
+import { nextAxis } from "./grain-axis.js";
 import { axisValue } from "./settings.js";
 import { COLORS, paintFailure, paintKey, paintSuccess } from "./ui.js";
 
@@ -36,6 +37,18 @@ export class GrainAction extends BenchUpKeyAction<GrainSettings> {
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<GrainSettings>): Promise<void> {
 		if (ev.action.isKey()) {
 			await paintKey(ev.action, badge(ev.payload.settings ?? {}));
+		}
+	}
+
+	protected override async onDoublePress(ev: KeyUpEvent<GrainSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		const axis = nextAxis(axisOf(settings));
+		try {
+			await ev.action.setSettings({ ...settings, axis });
+			await paintKey(ev.action, badge({ ...settings, axis }));
+			streamDeck.logger.info(`BenchUp grain key cycled to ${axis}`);
+		} catch (error) {
+			await paintFailure(ev.action, "Grain", error);
 		}
 	}
 
