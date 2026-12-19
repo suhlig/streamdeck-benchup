@@ -394,8 +394,8 @@
 			</div>
 			<div class="field">
 				<label for="docsUrl">Action docs URL</label>
-				<input id="docsUrl" data-global-setting="docsUrl" type="text" placeholder="https://suhlig.github.io/streamdeck-benchup/actions.html" autocomplete="off" spellcheck="false" />
-				<div class="hint">Long-pressing any BenchUp key opens this page at the action's section. A local <code>file://</code> URL works too.</div>
+				<input id="docsUrl" data-global-setting="docsUrl" type="text" placeholder="https://suhlig.github.io/streamdeck-benchup/actions/" autocomplete="off" spellcheck="false" />
+				<div class="hint">Long-pressing any BenchUp key opens <code>&lt;this URL&gt;&lt;action&gt;.html</code> when the URL ends with <code>/</code>; for a single-page docs URL it appends <code>#&lt;action&gt;</code> instead. Defaults to the published actions site.</div>
 			</div>
 			<div class="note">
 				<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.

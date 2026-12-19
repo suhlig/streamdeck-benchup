@@ -4,7 +4,7 @@ import { BenchUpClient } from "./benchup/client.js";
 import { resolveConfig, type BenchUpConfig, type StoredSettings } from "./benchup/config.js";
 import { readBenchUpToken } from "./benchup/token.js";
 
-export const DEFAULT_DOCS_URL = "https://suhlig.github.io/streamdeck-benchup/actions.html";
+export const DEFAULT_DOCS_URL = "https://suhlig.github.io/streamdeck-benchup/actions/";
 
 export async function readStoredSettings(): Promise<StoredSettings> {
 	try {
@@ -30,10 +30,21 @@ export async function getBenchUp(): Promise<{ client: BenchUpClient; config: Ben
 	return { client: new BenchUpClient(config), config, stored };
 }
 
-export async function actionDocsUrl(anchor: string): Promise<string> {
+export function buildActionDocsUrl(base: string, action: string): string {
+	const trimmedBase = base.trim();
+	const slug = action.trim().replace(/^#/, "");
+	if (!slug) {
+		return trimmedBase;
+	}
+	if (trimmedBase.endsWith("/")) {
+		return `${trimmedBase}${slug}.html`;
+	}
+	const withoutFragment = trimmedBase.replace(/#.*$/, "");
+	return `${withoutFragment}#${slug}`;
+}
+
+export async function actionDocsUrl(action: string): Promise<string> {
 	const stored = await readStoredSettings();
 	const base = typeof stored.docsUrl === "string" && stored.docsUrl.trim().length > 0 ? stored.docsUrl.trim() : DEFAULT_DOCS_URL;
-	const withoutFragment = base.replace(/#.*$/, "");
-	const cleanAnchor = anchor.replace(/^#/, "");
-	return cleanAnchor ? `${withoutFragment}#${cleanAnchor}` : withoutFragment;
+	return buildActionDocsUrl(base, action);
 }

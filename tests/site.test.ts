@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 const root = process.cwd();
 const site = path.join(root, "_site");
 
-const actionAnchors = [
+const actionPages = [
 	"undo",
 	"redo",
 	"check-model",
@@ -28,19 +28,31 @@ describe("documentation site", () => {
 		execFileSync(process.execPath, ["scripts/build-site.mjs"], { cwd: root, stdio: "pipe" });
 	});
 
-	it("publishes the general guide and links to the action page", () => {
+	it("publishes the general guide and links to the actions overview", () => {
 		const index = readFileSync(path.join(site, "index.html"), "utf8");
 		expect(index).toContain("Through a furniture maker&#39;s eyes");
-		expect(index).toContain('href="actions.html#through-a-furniture-makers-eyes"');
+		expect(index).toContain('href="actions/index.html#through-a-furniture-makers-eyes"');
 		expect(index).toContain('href="adr/index.html"');
 	});
 
-	it("publishes every action anchor used by long-press documentation", () => {
-		const actions = readFileSync(path.join(site, "actions.html"), "utf8");
-		for (const anchor of actionAnchors) {
-			expect(actions).toContain(`id="${anchor}"`);
+	it("publishes an actions overview listing every action page", () => {
+		const overview = readFileSync(path.join(site, "actions/index.html"), "utf8");
+		for (const slug of actionPages) {
+			expect(overview).toContain(`href="${slug}.html"`);
 		}
-		expect(actions).toContain('href="assets/site.css"');
+		expect(overview).toContain('id="through-a-furniture-makers-eyes"');
+		expect(overview).toContain('href="../assets/site.css"');
+	});
+
+	it("publishes every action on its own page", () => {
+		for (const slug of actionPages) {
+			const file = path.join(site, `actions/${slug}.html`);
+			expect(existsSync(file)).toBe(true);
+			const html = readFileSync(file, "utf8");
+			expect(html).toContain(`id="${slug}"`);
+			expect(html).toContain('href="index.html"');
+			expect(html).toContain('href="../assets/site.css"');
+		}
 	});
 
 	it("publishes the ADRs and their index", () => {

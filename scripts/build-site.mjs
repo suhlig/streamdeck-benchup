@@ -9,21 +9,23 @@ const actionsSource = "docs/actions.md";
 const readmeSource = "README.md";
 const adrDirectory = "docs/adr";
 
-const actionAnchors = [
-	"undo",
-	"redo",
-	"check-model",
-	"cut-list",
-	"estimate",
-	"bridge-status",
-	"add-joint",
-	"flip-joint",
-	"copy",
-	"nudge",
-	"distribute",
-	"grain",
-	"material",
+const actionPages = [
+	{ slug: "undo", title: "Undo" },
+	{ slug: "redo", title: "Redo" },
+	{ slug: "check-model", title: "Check Model" },
+	{ slug: "cut-list", title: "Cut List" },
+	{ slug: "estimate", title: "Estimate" },
+	{ slug: "bridge-status", title: "Bridge Status" },
+	{ slug: "add-joint", title: "Add Joint" },
+	{ slug: "flip-joint", title: "Flip Joint" },
+	{ slug: "copy", title: "Copy" },
+	{ slug: "nudge", title: "Nudge" },
+	{ slug: "distribute", title: "Distribute" },
+	{ slug: "grain", title: "Grain" },
+	{ slug: "material", title: "Material" },
 ];
+
+const actionBySlug = new Map(actionPages.map((entry) => [entry.slug, entry]));
 
 function slugify(text) {
 	return text
@@ -58,12 +60,17 @@ function outputPathFor(sourcePath) {
 		return "index.html";
 	}
 	if (sourcePath === actionsSource) {
-		return "actions.html";
+		return "actions/index.html";
 	}
 	if (sourcePath.startsWith(`${adrDirectory}/`) && sourcePath.endsWith(".md")) {
 		return `adr/${path.posix.basename(sourcePath, ".md")}.html`;
 	}
 	return undefined;
+}
+
+function relativeLink(fromOutputPath, targetOutputPath) {
+	const fromDirectory = path.posix.dirname(fromOutputPath);
+	return fromDirectory === "." ? targetOutputPath : path.posix.relative(fromDirectory, targetOutputPath);
 }
 
 function rewriteHref(href, sourcePath, outputPath) {
@@ -77,13 +84,17 @@ function rewriteHref(href, sourcePath, outputPath) {
 		return hash || href;
 	}
 	const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(sourcePath), withoutHash));
+	if (resolved === actionsSource) {
+		const anchor = hash.replace(/^#/, "");
+		const action = actionBySlug.get(anchor);
+		const target = action ? `actions/${action.slug}.html` : "actions/index.html";
+		return `${relativeLink(outputPath, target)}${action ? "" : hash}`;
+	}
 	const target = outputPathFor(resolved);
 	if (!target) {
 		return href;
 	}
-	const currentDirectory = path.posix.dirname(outputPath);
-	const relative = currentDirectory === "." ? target : path.posix.relative(currentDirectory, target);
-	return `${relative}${hash}`;
+	return `${relativeLink(outputPath, target)}${hash}`;
 }
 
 function renderMarkdown(markdown, sourcePath, outputPath) {
@@ -105,6 +116,36 @@ function renderMarkdown(markdown, sourcePath, outputPath) {
 		},
 	});
 	return marked.parse(markdown);
+}
+
+function splitH2Sections(markdown) {
+	const lines = markdown.split(/\r?\n/);
+	const sections = [{ heading: undefined, lines: [] }];
+	let inFence = false;
+	for (const line of lines) {
+		if (/^\s*(```|~~~)/.test(line)) {
+			inFence = !inFence;
+		}
+		const headingMatch = !inFence ? line.match(/^##\s+(.+?)\s*$/) : undefined;
+		if (headingMatch) {
+			sections.push({ heading: headingMatch[1], lines: [line] });
+		} else {
+			sections[sections.length - 1].lines.push(line);
+		}
+	}
+	return sections.map((section) => ({
+		heading: section.heading,
+		markdown: section.lines.join("\n").trim(),
+	}));
+}
+
+function summaryFromSection(markdown, sourcePath, outputPath) {
+	const lines = markdown.split(/\r?\n/);
+	lines.shift();
+	const body = lines.join("\n").trim();
+	const firstParagraph = body.split(/\r?\n\s*\r?\n/, 1)[0]?.trim() ?? "";
+	const html = renderMarkdown(firstParagraph, sourcePath, outputPath);
+	return stripHtml(html).replace(/\s+/g, " ").trim();
 }
 
 function relativePrefix(outputPath) {
@@ -131,7 +172,7 @@ function layout({ title, section, outputPath, body }) {
     <a class="brand" href="${prefix}index.html">BenchUp Stream Deck</a>
     <nav aria-label="Primary">
       ${navItem("overview", "index.html", "Overview")}
-      ${navItem("actions", "actions.html", "Actions")}
+      ${navItem("actions", "actions/index.html", "Actions")}
       ${navItem("adrs", "adr/index.html", "ADRs")}
       <a href="https://github.com/suhlig/streamdeck-benchup" rel="noopener">GitHub</a>
     </nav>
@@ -150,28 +191,19 @@ ${body}
 `;
 }
 
-function withToc(html) {
-	const headings = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map((match) => ({
-		id: match[1],
-		text: stripHtml(match[2]),
-	}));
-	if (headings.length === 0) {
-		return html;
-	}
-	const items = headings
-		.map((heading) => `<li><a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.text)}</a></li>`)
+function actionSidebar(currentSlug) {
+	const items = actionPages
+		.map(({ slug, title }) => {
+			const active = slug === currentSlug ? ' class="active" aria-current="page"' : "";
+			return `<li><a${active} href="${slug}.html">${escapeHtml(title)}</a></li>`;
+		})
 		.join("\n        ");
-	return `<div class="page-with-toc">
-  <nav class="toc" aria-label="On this page">
-    <p class="toc-title">On this page</p>
+	return `<nav class="toc" aria-label="Actions">
+    <p class="toc-title">Actions</p>
     <ul>
         ${items}
     </ul>
-  </nav>
-  <div class="toc-content">
-${html}
-  </div>
-</div>`;
+  </nav>`;
 }
 
 function titleFromMarkdown(markdown, fallback) {
@@ -181,6 +213,7 @@ function titleFromMarkdown(markdown, fallback) {
 
 async function build() {
 	await rm(outputDirectory, { recursive: true, force: true });
+	await mkdir(path.join(outputDirectory, "actions"), { recursive: true });
 	await mkdir(path.join(outputDirectory, "adr"), { recursive: true });
 	await mkdir(path.join(outputDirectory, "assets"), { recursive: true });
 
@@ -194,19 +227,76 @@ async function build() {
 	);
 
 	const actions = await readFile(path.join(root, actionsSource), "utf8");
-	const actionsBody = renderMarkdown(actions, actionsSource, "actions.html");
-	for (const anchor of actionAnchors) {
-		if (!actionsBody.includes(`id="${anchor}"`)) {
-			throw new Error(`Missing action documentation anchor #${anchor} in ${actionsSource}`);
+	const sections = splitH2Sections(actions);
+	const preamble = sections.find((section) => !section.heading)?.markdown ?? "";
+	const actionDetails = [];
+	const otherBefore = [];
+	const otherAfter = [];
+	let seenAction = false;
+
+	for (const section of sections) {
+		if (!section.heading) {
+			continue;
+		}
+		const slug = slugify(section.heading);
+		const action = actionBySlug.get(slug);
+		if (action) {
+			seenAction = true;
+			actionDetails.push({
+				slug,
+				title: section.heading,
+				markdown: section.markdown,
+				summary: summaryFromSection(section.markdown, actionsSource, `actions/${slug}.html`),
+			});
+		} else if (seenAction) {
+			otherAfter.push(section.markdown);
+		} else {
+			otherBefore.push(section.markdown);
 		}
 	}
+
+	for (const expected of actionPages) {
+		if (!actionDetails.some((action) => action.slug === expected.slug)) {
+			throw new Error(`Missing action documentation section for #${expected.slug} in ${actionsSource}`);
+		}
+	}
+
+	for (const action of actionDetails) {
+		const outputPath = `actions/${action.slug}.html`;
+		const pageMarkdown = action.markdown.replace(/^##\s+/, "# ");
+		const rendered = renderMarkdown(pageMarkdown, actionsSource, outputPath);
+		const body = `<div class="page-with-toc">
+  ${actionSidebar(action.slug)}
+  <div class="toc-content">
+    <p class="back-link"><a href="index.html">← All actions</a></p>
+${rendered}
+  </div>
+</div>`;
+		await writeFile(
+			path.join(outputDirectory, outputPath),
+			layout({ title: `${action.title} — BenchUp Stream Deck Actions`, section: "actions", outputPath, body }),
+		);
+	}
+
+	const beforeHtml = renderMarkdown([preamble, ...otherBefore].join("\n\n"), actionsSource, "actions/index.html");
+	const afterHtml = renderMarkdown(otherAfter.join("\n\n"), actionsSource, "actions/index.html");
+	const directoryItems = actionDetails
+		.map(
+			(action) =>
+				`  <li><a href="${action.slug}.html"><strong>${escapeHtml(action.title)}</strong></a><span class="action-summary"> — ${escapeHtml(action.summary)}</span></li>`,
+		)
+		.join("\n");
+	const directoryHtml = `<h2 id="actions">Actions</h2>
+<ul class="action-list">
+${directoryItems}
+</ul>`;
 	await writeFile(
-		path.join(outputDirectory, "actions.html"),
+		path.join(outputDirectory, "actions/index.html"),
 		layout({
 			title: "Actions — BenchUp Stream Deck Plugin",
 			section: "actions",
-			outputPath: "actions.html",
-			body: withToc(actionsBody),
+			outputPath: "actions/index.html",
+			body: `${beforeHtml}\n${directoryHtml}\n${afterHtml}`,
 		}),
 	);
 
@@ -232,7 +322,7 @@ ${adrEntries.map((entry) => `  <li><a href="${escapeHtml(entry.href)}">${escapeH
 		layout({ title: "ADRs — BenchUp Stream Deck Plugin", section: "adrs", outputPath: "adr/index.html", body: adrIndexBody }),
 	);
 
-	console.log(`Built documentation site in ${path.relative(root, outputDirectory)} (${adrEntries.length + 3} pages)`);
+	console.log(`Built documentation site in ${path.relative(root, outputDirectory)} (${adrEntries.length + actionPages.length + 3} pages)`);
 }
 
 await build();

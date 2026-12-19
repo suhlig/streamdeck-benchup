@@ -25,7 +25,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
 - **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
 
-**Long press any BenchUp key** (hold for 500 ms, then release) to open that action's documentation instead of running it. The docs URL defaults to the published page at `https://suhlig.github.io/streamdeck-benchup/actions.html` and can be changed under **Action docs URL** in the plugin settings, including to a local `file://` path.
+**Long press any BenchUp key** (hold for 500 ms, then release) to open that action's documentation instead of running it. The docs base URL defaults to the published actions site at `https://suhlig.github.io/streamdeck-benchup/actions/`, so a long press opens the action's own page (for example `actions/add-joint.html`). The base can be changed under **Action docs URL**, including to a local `file://` single-page file, where the plugin falls back to appending the action's `#anchor`.
 
 Estimate and Bridge Status remain in the plugin's action list for a reports or setup folder, but are not on the shipped main page.
 
@@ -57,7 +57,7 @@ Select any BenchUp action and open its property inspector. Per-action settings a
 - **Project file** — used in file mode.
 - **Agent pairing token** — used in live mode and passed to BenchUp through `BENCHUP_AGENT_TOKEN`, never as a command-line argument. When empty, the plugin reads BenchUp's local `agent-link.token` file (on macOS `~/Library/Application Support/BenchUp.BenchUp/agent-link.token`).
 - **Bridge port** — optional, only needed if `BENCHUP_BRIDGE_PORT` was changed in BenchUp.
-- **Action docs URL** — page opened by a long press on any key, with the action's section anchor appended.
+- **Action docs URL** — base URL opened by a long press; when it ends with `/`, the action's `<action>.html` page is appended, otherwise `#<action>` is appended to a single-page document.
 
 ## Build and test
 
@@ -72,7 +72,7 @@ The build writes `it.uhlig.benchup.sdPlugin/bin/plugin.js`. The plugin manifest 
 
 ## Documentation site
 
-The documentation is published to GitHub Pages at `https://suhlig.github.io/streamdeck-benchup/`: the home page is the general plugin guide, `actions.html` holds the action reference with anchored sections (`actions.html#add-joint`, `actions.html#flip-joint`, and so on) used by long-press documentation, and the ADRs are listed under `adr/`.
+The documentation is published to GitHub Pages at `https://suhlig.github.io/streamdeck-benchup/`: the home page is the general plugin guide, `actions/` is the action overview with a dedicated page per action (`actions/add-joint.html`, `actions/flip-joint.html`, and so on) used by long-press documentation, and the ADRs are listed under `adr/`.
 
 Build the static site locally with:
 

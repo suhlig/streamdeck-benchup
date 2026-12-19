@@ -24,7 +24,7 @@ Production work follows the same order in miniature: add the joint, check it, re
 
 ## Notes that apply to every key
 
-Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for at least 500 ms, then release) opens the documentation for that action in your default browser instead of running it. The docs URL defaults to the published page at `https://suhlig.github.io/streamdeck-benchup/actions.html`, with the action's section anchor appended, and can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` path. Actions run on key release so the long press can be distinguished without running both behaviours.
+Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for at least 500 ms, then release) opens the documentation for that action in your default browser instead of running it. The docs base URL defaults to `https://suhlig.github.io/streamdeck-benchup/actions/`, so each action opens its own page (for example `actions/add-joint.html`); it can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` single-page file where an `#anchor` is appended instead. Actions run on key release so the long press can be distinguished without running both behaviours.
 
 A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
 
