@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "dependencyDashboard": true,
+  "packageRules": [
+    {
+      "description": "Group non-major Stream Deck SDK and CLI updates",
+      "matchPackageNames": ["@elgato/streamdeck", "@elgato/cli"],
+      "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
+      "groupName": "Stream Deck tooling"
+    },
+    {
+      "description": "Group non-major Rollup and plugin updates",
+      "matchPackageNames": ["rollup", "/^@rollup\\/plugin-/"],
+      "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
+      "groupName": "Rollup"
+    },
+    {
+      "description": "Group non-major TypeScript and Node tooling updates",
+      "matchPackageNames": ["typescript", "tslib", "@types/node", "@tsconfig/node24"],
+      "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
+      "groupName": "TypeScript tooling"
+    },
+    {
+      "description": "Group non-major Vitest updates",
+      "matchPackageNames": ["vitest"],
+      "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
+      "groupName": "Vitest"
+    }
+  ]
+}
