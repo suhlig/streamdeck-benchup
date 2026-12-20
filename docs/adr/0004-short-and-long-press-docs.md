@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-19
+- Amended by: ADR 0008 (long press fires when the hold threshold is reached)
 
 ## Context
 

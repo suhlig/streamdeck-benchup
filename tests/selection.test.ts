@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boundsOf, extractSelectionIds, type ObjectBounds } from "../src/benchup/selection.js";
+import { boundsOf, extractSelectionIds, projectKeyOf, type ObjectBounds } from "../src/benchup/selection.js";
 
 function bounds(size: [number, number, number], min: [number, number, number] = [0, 0, 0]): ObjectBounds {
 	return { min, max: [min[0] + size[0], min[1] + size[1], min[2] + size[2]], size };
@@ -21,6 +21,14 @@ describe("extractSelectionIds", () => {
 	it("deduplicates ids and ignores unknown shapes", () => {
 		expect(extractSelectionIds({ selection: [{ id: 7 }, 7, "x", null] })).toEqual([7]);
 		expect(extractSelectionIds({})).toEqual([]);
+	});
+});
+
+describe("projectKeyOf", () => {
+	it("prefers the project file and falls back to the project name", () => {
+		expect(projectKeyOf({ project: { file: "/tmp/bench.bup", name: "Bench" } })).toBe("/tmp/bench.bup");
+		expect(projectKeyOf({ project: { name: " Bench " } })).toBe("Bench");
+		expect(projectKeyOf({})).toBeUndefined();
 	});
 });
 

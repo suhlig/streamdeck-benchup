@@ -7,6 +7,8 @@ export type StoredSettings = {
 	agentToken?: string;
 	bridgePort?: string;
 	docsUrl?: string;
+	grainProject?: string;
+	grainAxis?: string;
 };
 
 export type BenchUpConfig = {

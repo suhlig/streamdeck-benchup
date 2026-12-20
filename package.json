@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-benchup",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Stream Deck plugin for controlling BenchUp",
   "type": "module",
@@ -9,6 +9,7 @@
     "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart it.uhlig.benchup\"",
     "validate": "streamdeck validate it.uhlig.benchup.sdPlugin",
     "test": "vitest run",
+    "pack": "streamdeck pack it.uhlig.benchup.sdPlugin --force --no-update-check --no-file-list -o dist",
     "docs:build": "node scripts/build-site.mjs"
   },
   "dependencies": {

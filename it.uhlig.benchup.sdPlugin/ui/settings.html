@@ -323,15 +323,7 @@
 
 			<section data-action-section="it.uhlig.benchup.grain" hidden>
 				<h2>Grain</h2>
-				<div class="field">
-					<label for="grainAxis">Grain axis</label>
-					<select id="grainAxis" data-action-setting="axis">
-						<option value="x">X — along the width (shelves, tops)</option>
-						<option value="y">Y — along the depth</option>
-						<option value="z">Z — along the height (sides, legs)</option>
-					</select>
-				</div>
-				<div class="hint">Single press sets grain to the axis shown on the key. Double press cycles the key through X → Y → Z without changing the model; long press opens docs. Combine with a Material preset key for material + grain + tag in one undo step.</div>
+				<div class="hint">A new project starts on X. Pressing Grain with a new selection applies the last used direction; pressing again with the same selection advances X → Y → Z → X and remembers the new direction for the next selection. Long press opens docs. Combine with a Material preset key for material + grain + tag in one undo step.</div>
 			</section>
 
 			<section data-action-section="it.uhlig.benchup.material" hidden>
@@ -416,6 +408,7 @@
 				let actionContext;
 				let globalSaveTimer;
 				let actionSaveTimer;
+				let lastGlobalSettings = {};
 
 				const KIND_BY_PRESET = {
 					"shelf-groove": "tongue_groove",
@@ -427,12 +420,14 @@
 				};
 
 				function readGlobalSettings() {
-					const settings = {};
+					const settings = { ...lastGlobalSettings };
 					for (const field of globalFields) {
 						const key = field.dataset.globalSetting;
 						const value = field.value.trim();
 						if (value.length > 0) {
 							settings[key] = value;
+						} else {
+							delete settings[key];
 						}
 					}
 					return settings;
@@ -499,6 +494,7 @@
 
 				function applyGlobalSettings(settings) {
 					const values = settings && typeof settings === "object" ? settings : {};
+					lastGlobalSettings = { ...values };
 					for (const field of globalFields) {
 						const key = field.dataset.globalSetting;
 						const value = typeof values[key] === "string" ? values[key] : "";

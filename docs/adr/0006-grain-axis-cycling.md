@@ -1,8 +1,9 @@
 # ADR 0006: Double-press cycling for the Grain axis
 
-- Status: Accepted
+- Status: Superseded by ADR 0007
 - Date: 2026-12-19
 - Relates to: ADR 0004 (short and long press gestures)
+- Superseded by: ADR 0007 (grain remembered direction)
 
 ## Context
 

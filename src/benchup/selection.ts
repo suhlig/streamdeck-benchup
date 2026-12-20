@@ -64,7 +64,18 @@ export async function readSelectionIds(client: BenchUpClient): Promise<number[]>
 	return extractSelectionIds(result);
 }
 
-export async function readSelectedObjects(client: BenchUpClient): Promise<{ ids: number[]; objects: SceneObject[] }> {
+export function projectKeyOf(scene: SceneResult): string | undefined {
+	const file = typeof scene.project?.file === "string" ? scene.project.file.trim() : "";
+	if (file.length > 0) {
+		return file;
+	}
+	const name = typeof scene.project?.name === "string" ? scene.project.name.trim() : "";
+	return name.length > 0 ? name : undefined;
+}
+
+export async function readSelectedObjects(
+	client: BenchUpClient,
+): Promise<{ ids: number[]; objects: SceneObject[]; project?: string }> {
 	const ids = await readSelectionIds(client);
 	if (ids.length === 0) {
 		return { ids, objects: [] };
@@ -75,7 +86,7 @@ export async function readSelectedObjects(client: BenchUpClient): Promise<{ ids:
 	});
 	const selected = new Set(ids);
 	const objects = (scene.objects ?? []).filter((object) => selected.has(object.id));
-	return { ids, objects };
+	return { ids, objects, project: projectKeyOf(scene) };
 }
 
 export type ObjectBounds = {

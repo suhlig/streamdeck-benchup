@@ -1,10 +1,10 @@
-import type { KeyDownEvent, KeyUpEvent } from "@elgato/streamdeck";
+import type { KeyDownEvent, KeyUpEvent, WillDisappearEvent } from "@elgato/streamdeck";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BenchUpKeyAction, classifyPress, DOUBLE_CLICK_MS, LONG_PRESS_MS } from "../src/actions/base.js";
+import { BenchUpKeyAction, LONG_PRESS_MS } from "../src/actions/base.js";
 import { copyLabel, copyOffset } from "../src/actions/copy-offset.js";
 import { distributeBounds } from "../src/actions/distribute-bounds.js";
-import { nextAxis } from "../src/actions/grain-axis.js";
+import { chooseGrainAxis, nextAxis, selectionKey } from "../src/actions/grain-axis.js";
 import { nudgeLabel, nudgeValues } from "../src/actions/nudge-preset.js";
 import type { SceneObject } from "../src/benchup/types.js";
 
@@ -21,12 +21,71 @@ function board(id: number, name: string, min: [number, number, number], size: [n
 	};
 }
 
-describe("classifyPress", () => {
-	it("separates short presses from long presses", () => {
-		expect(classifyPress(0)).toBe("short");
-		expect(classifyPress(LONG_PRESS_MS - 1)).toBe("short");
-		expect(classifyPress(LONG_PRESS_MS)).toBe("long");
-		expect(classifyPress(LONG_PRESS_MS + 100)).toBe("long");
+class ImmediateAction extends BenchUpKeyAction {
+	shortPresses = 0;
+
+	constructor(openDocs?: (anchor: string) => Promise<void>) {
+		super("test", openDocs);
+	}
+
+	protected async onShortPress(): Promise<void> {
+		this.shortPresses += 1;
+	}
+}
+
+function event(action: BenchUpKeyAction, id: string, type: "down" | "up" | "disappear") {
+	return { action: Object.assign(Object.create(Object.getPrototypeOf(action)), { id }), payload: { settings: {} }, type } as unknown as
+		| KeyDownEvent
+		| KeyUpEvent
+		| WillDisappearEvent;
+}
+
+describe("key press gestures", () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("runs a short press immediately on release before the long-press threshold", async () => {
+		vi.useFakeTimers();
+		const docs: string[] = [];
+		const action = new ImmediateAction(async (anchor) => {
+			docs.push(anchor);
+		});
+		action.onKeyDown(event(action, "key-1", "down"));
+		vi.advanceTimersByTime(LONG_PRESS_MS - 1);
+		await action.onKeyUp(event(action, "key-1", "up"));
+		expect(action.shortPresses).toBe(1);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(docs).toEqual([]);
+	});
+
+	it("opens documentation as soon as the long-press threshold is reached without waiting for release", async () => {
+		vi.useFakeTimers();
+		const docs: string[] = [];
+		const action = new ImmediateAction(async (anchor) => {
+			docs.push(anchor);
+		});
+		action.onKeyDown(event(action, "key-2", "down"));
+		await vi.advanceTimersByTimeAsync(LONG_PRESS_MS - 1);
+		expect(docs).toEqual([]);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(docs).toEqual(["test"]);
+		await action.onKeyUp(event(action, "key-2", "up"));
+		expect(action.shortPresses).toBe(0);
+		expect(docs).toEqual(["test"]);
+	});
+
+	it("cancels a pending long press when the key disappears", async () => {
+		vi.useFakeTimers();
+		const docs: string[] = [];
+		const action = new ImmediateAction(async (anchor) => {
+			docs.push(anchor);
+		});
+		action.onKeyDown(event(action, "key-3", "down"));
+		action.onWillDisappear(event(action, "key-3", "disappear") as WillDisappearEvent);
+		await vi.advanceTimersByTimeAsync(LONG_PRESS_MS);
+		expect(docs).toEqual([]);
+		expect(action.shortPresses).toBe(0);
 	});
 });
 
@@ -46,72 +105,33 @@ describe("copy label and offset", () => {
 	});
 });
 
-class ImmediateAction extends BenchUpKeyAction {
-	shortPresses = 0;
-
-	protected async onShortPress(): Promise<void> {
-		this.shortPresses += 1;
-	}
-}
-
-class DoubleClickAction extends BenchUpKeyAction {
-	shortPresses = 0;
-	doublePresses = 0;
-
-	protected async onShortPress(): Promise<void> {
-		this.shortPresses += 1;
-	}
-
-	protected override async onDoublePress(): Promise<void> {
-		this.doublePresses += 1;
-	}
-}
-
-function event(action: BenchUpKeyAction, id: string, type: "down" | "up"): KeyDownEvent | KeyUpEvent {
-	return { action: Object.assign(Object.create(Object.getPrototypeOf(action)), { id }), payload: { settings: {} }, type } as unknown as KeyDownEvent;
-}
-
-describe("key double-press detection", () => {
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
-	it("runs a short press immediately when no double press handler exists", async () => {
-		const action = new ImmediateAction("test");
-		await action.onKeyUp(event(action, "key-1", "up"));
-		expect(action.shortPresses).toBe(1);
-	});
-
-	it("waits for the double-click window before running a short press", async () => {
-		vi.useFakeTimers();
-		const action = new DoubleClickAction("test");
-		await action.onKeyUp(event(action, "key-2", "up"));
-		expect(action.shortPresses).toBe(0);
-		vi.advanceTimersByTime(DOUBLE_CLICK_MS - 1);
-		expect(action.shortPresses).toBe(0);
-		vi.advanceTimersByTime(1);
-		expect(action.shortPresses).toBe(1);
-	});
-
-	it("runs only the double press for two quick clicks", async () => {
-		vi.useFakeTimers();
-		const action = new DoubleClickAction("test");
-		action.onKeyDown(event(action, "key-3", "down"));
-		await action.onKeyUp(event(action, "key-3", "up"));
-		vi.advanceTimersByTime(100);
-		action.onKeyDown(event(action, "key-3", "down"));
-		await action.onKeyUp(event(action, "key-3", "up"));
-		vi.advanceTimersByTime(DOUBLE_CLICK_MS);
-		expect(action.shortPresses).toBe(0);
-		expect(action.doublePresses).toBe(1);
-	});
-});
-
 describe("grain axis cycling", () => {
 	it("cycles through x, y, z and back to x", () => {
 		expect(nextAxis("x")).toBe("y");
 		expect(nextAxis("y")).toBe("z");
 		expect(nextAxis("z")).toBe("x");
+	});
+
+	it("normalizes selections regardless of order and duplicates", () => {
+		expect(selectionKey([9, 2, 9, 4])).toEqual([2, 4, 9]);
+	});
+
+	it("starts a new project on X", () => {
+		expect(chooseGrainAxis({}, { project: "bench.bup", lastSelection: [1], selection: [1] })).toBe("x");
+	});
+
+	it("assigns the remembered axis to a new selection", () => {
+		expect(chooseGrainAxis({ project: "bench.bup", axis: "z" }, { project: "bench.bup", lastSelection: [1], selection: [2] })).toBe("z");
+	});
+
+	it("advances the axis on a repeated press with the same selection", () => {
+		expect(chooseGrainAxis({ project: "bench.bup", axis: "x" }, { project: "bench.bup", lastSelection: [1, 2], selection: [2, 1] })).toBe("y");
+		expect(chooseGrainAxis({ project: "bench.bup", axis: "y" }, { project: "bench.bup", lastSelection: [1], selection: [1] })).toBe("z");
+		expect(chooseGrainAxis({ project: "bench.bup", axis: "z" }, { project: "bench.bup", lastSelection: [1], selection: [1] })).toBe("x");
+	});
+
+	it("resets to X when the project changes", () => {
+		expect(chooseGrainAxis({ project: "other.bup", axis: "z" }, { project: "bench.bup", lastSelection: [1], selection: [1] })).toBe("x");
 	});
 });
 
