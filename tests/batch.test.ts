@@ -6,8 +6,11 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { BenchUpClient } from "../src/benchup/client.js";
+import { hasBenchup } from "./benchup.js";
 
-describe("BenchUpClient batches", () => {
+const describeWithBenchup = hasBenchup() ? describe : describe.skip;
+
+describeWithBenchup("BenchUpClient batches", () => {
 	let directory: string;
 	let projectPath: string;
 

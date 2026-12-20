@@ -7,8 +7,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { BenchUpClient } from "../src/benchup/client.js";
 import { BenchUpError } from "../src/benchup/errors.js";
+import { hasBenchup } from "./benchup.js";
 
-describe("BenchUpClient (file mode)", () => {
+const describeWithBenchup = hasBenchup() ? describe : describe.skip;
+
+describeWithBenchup("BenchUpClient (file mode)", () => {
 	let directory: string;
 	let projectPath: string;
 
