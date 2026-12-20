@@ -12,6 +12,10 @@ export type JointSettings = {
 	fingers?: number | string;
 	taperDegrees?: number | string;
 	clearanceMm?: number | string;
+	pocketWidthMm?: number | string;
+	pocketThicknessMm?: number | string;
+	pocketDepthMm?: number | string;
+	pocketCount?: number | string;
 	trim?: string;
 	keepEnd?: string;
 };
@@ -24,7 +28,18 @@ export type JointPreset = {
 	params?: JointParams;
 };
 
-export const JOINT_KINDS: readonly JointKind[] = ["tongue_groove", "mortise_tenon", "dovetail", "finger", "half_lap", "rabbet"];
+export const JOINT_KINDS: readonly JointKind[] = [
+	"tongue_groove",
+	"mortise_tenon",
+	"dovetail",
+	"finger",
+	"half_lap",
+	"rabbet",
+	"biscuit",
+	"domino",
+	"groove",
+	"loose_tongue",
+];
 
 export const JOINT_PRESETS: readonly JointPreset[] = [
 	{ id: "shelf-groove", label: "Shelf groove", short: "GROOVE", kind: "tongue_groove" },
@@ -33,6 +48,22 @@ export const JOINT_PRESETS: readonly JointPreset[] = [
 	{ id: "finger", label: "Finger joint", short: "FINGER", kind: "finger", params: { fingers: 4 } },
 	{ id: "half-lap", label: "Half-lap", short: "HALF-LAP", kind: "half_lap" },
 	{ id: "rabbet", label: "Rabbet", short: "RABBET", kind: "rabbet" },
+	{
+		id: "biscuit",
+		label: "Lamello / biscuit",
+		short: "BISCUIT",
+		kind: "biscuit",
+		params: { pocket_width_mm: 30, pocket_thickness_mm: 4, pocket_depth_mm: 10, pocket_count: 1 },
+	},
+	{
+		id: "domino",
+		label: "Domino / loose tenon",
+		short: "DOMINO",
+		kind: "domino",
+		params: { pocket_width_mm: 20, pocket_thickness_mm: 6, pocket_depth_mm: 20, pocket_count: 1 },
+	},
+	{ id: "groove", label: "Groove", short: "GROOVE", kind: "groove", params: { pocket_thickness_mm: 6, pocket_depth_mm: 10 } },
+	{ id: "loose-tongue", label: "Groove and loose tongue", short: "SPLINE", kind: "loose_tongue", params: { pocket_thickness_mm: 6, pocket_depth_mm: 10 } },
 ];
 
 export const CUSTOM_PRESET: JointPreset = { id: "custom", label: "Custom", short: "JOINT", kind: "tongue_groove" };
@@ -44,6 +75,10 @@ const SHORT_BY_KIND: Record<JointKind, string> = {
 	finger: "FINGER",
 	half_lap: "HALF-LAP",
 	rabbet: "RABBET",
+	biscuit: "BISCUIT",
+	domino: "DOMINO",
+	groove: "GROOVE",
+	loose_tongue: "SPLINE",
 };
 
 export type ResolvedJoint = {
@@ -78,6 +113,10 @@ export function resolveJointSettings(settings: JointSettings = {}): ResolvedJoin
 	setNumber(params, "fingers", numberValue(settings.fingers));
 	setNumber(params, "taper_degrees", numberValue(settings.taperDegrees));
 	setNumber(params, "clearance_mm", numberValue(settings.clearanceMm));
+	setNumber(params, "pocket_width_mm", numberValue(settings.pocketWidthMm));
+	setNumber(params, "pocket_thickness_mm", numberValue(settings.pocketThicknessMm));
+	setNumber(params, "pocket_depth_mm", numberValue(settings.pocketDepthMm));
+	setNumber(params, "pocket_count", numberValue(settings.pocketCount));
 	if (stringValue(settings.trim) !== undefined) {
 		params.trim = choiceValue(settings.trim, ["none", "a", "b"] as const, "none");
 	}

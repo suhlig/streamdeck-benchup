@@ -27,7 +27,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 
 - **Undo** / **Redo** — step through BenchUp history; every key press is one undo step.
 - **Check Model** — runs `check_model` and shows OK, warning count, or error count as a lamp on the key.
-- **Add Joint** — adds a preset joint (shelf groove, mortise & tenon, dovetail, finger, half-lap, rabbet, or custom) to two selected boards and validates the new change in the same undo step.
+- **Add Joint** — adds a preset joint (shelf groove, mortise & tenon, dovetail, finger, half-lap, rabbet, Lamello / biscuit, Domino / loose tenon, groove, groove and loose tongue, or custom) to two selected boards and validates the new change in the same undo step.
 - **Flip Joint** — swaps the A carrying board and B receiving board of the selected joint or the joint between two selected boards.
 - **Copy** — duplicates selected boards, groups, or component instances by a configured offset in one undo step.
 - **Distribute** — spaces selected shelves or slats evenly between the surrounding boards, with auto-detected inner bounds or explicit From/To.
@@ -59,10 +59,10 @@ Joinery page:
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
-| | | | | |
+| Add Joint (Lamello / biscuit) | Add Joint (Domino / loose tenon) | Add Joint (Groove) | Add Joint (Groove and loose tongue) | |
 | Main | | | | |
 
-The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page uses **Previous Page**, both retitled for clarity. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
+The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page uses **Previous Page**, both retitled for clarity. The joinery page holds eight Add Joint presets and Flip Joint; Half-lap, Rabbet, and Custom remain available in the Add Joint property inspector. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
 
 ## Requirements
 
@@ -133,4 +133,5 @@ npm run watch
 - [ADR 0006](docs/adr/0006-grain-axis-cycling.md) — double-press Grain axis cycling and its 300 ms gesture window (superseded by ADR 0007).
 - [ADR 0007](docs/adr/0007-grain-remembered-direction.md) — project-scoped remembered grain direction, new-selection assignment, and same-selection cycling.
 - [ADR 0008](docs/adr/0008-long-press-at-threshold.md) — opening action documentation as soon as the long-press threshold is reached instead of on release.
+- [ADR 0009](docs/adr/0009-pocket-based-joint-presets.md) — pocket-based joint presets and their parameters, defaults, and CLI dependency.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

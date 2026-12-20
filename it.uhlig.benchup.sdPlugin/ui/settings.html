@@ -183,6 +183,10 @@
 						<option value="finger">Finger joint</option>
 						<option value="half-lap">Half-lap</option>
 						<option value="rabbet">Rabbet</option>
+						<option value="biscuit">Lamello / biscuit</option>
+						<option value="domino">Domino / loose tenon</option>
+						<option value="groove">Groove</option>
+						<option value="loose-tongue">Groove and loose tongue</option>
 						<option value="custom">Custom…</option>
 					</select>
 					<div class="hint">Select exactly two overlapping boards, then press the key. The thinner board is guessed as A (the one that enters); check the role hint on the key.</div>
@@ -196,11 +200,15 @@
 						<option value="finger">Finger joint</option>
 						<option value="half_lap">Half-lap</option>
 						<option value="rabbet">Rabbet</option>
+						<option value="biscuit">Lamello / biscuit</option>
+						<option value="domino">Domino / loose tenon</option>
+						<option value="groove">Groove</option>
+						<option value="loose_tongue">Groove and loose tongue</option>
 					</select>
 				</div>
 				<div class="field">
 					<label class="check"><input type="checkbox" id="jointSwap" data-action-setting="swapRoles" /> Swap A/B roles</label>
-					<div class="hint">A carries the tenon, tongue, tails, or fingers; B receives it. Check this when the thinner/larger guess is the other way around.</div>
+					<div class="hint">Traditional joints: A carries the tenon, tongue, tails, or fingers and B receives them. Groove cuts only B, while biscuit, Domino, and loose tongue cut both boards. Check this when the thinner/larger guess is the other way around.</div>
 				</div>
 				<details class="overrides">
 					<summary>Override preset parameters</summary>
@@ -224,11 +232,27 @@
 						<label for="jointFingers">Fingers</label>
 						<input id="jointFingers" data-action-setting="fingers" type="number" min="2" max="16" step="1" placeholder="4" />
 					</div>
-					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+					<div class="field" data-kind="biscuit domino">
+						<label for="jointPocketCount">Insert count</label>
+						<input id="jointPocketCount" data-action-setting="pocketCount" type="number" min="1" max="16" step="1" placeholder="1" />
+					</div>
+					<div class="field" data-kind="biscuit domino">
+						<label for="jointPocketWidth">Insert width (mm)</label>
+						<input id="jointPocketWidth" data-action-setting="pocketWidthMm" type="number" min="0.1" step="0.5" placeholder="preset default" />
+					</div>
+					<div class="field" data-kind="biscuit domino groove loose_tongue">
+						<label for="jointPocketThickness">Slot thickness (mm)</label>
+						<input id="jointPocketThickness" data-action-setting="pocketThicknessMm" type="number" min="0.1" step="0.5" placeholder="preset default" />
+					</div>
+					<div class="field" data-kind="biscuit domino groove loose_tongue">
+						<label for="jointPocketDepth">Pocket depth per board (mm)</label>
+						<input id="jointPocketDepth" data-action-setting="pocketDepthMm" type="number" min="0.1" step="0.5" placeholder="preset default" />
+					</div>
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet biscuit domino groove loose_tongue">
 						<label for="jointClearance">Clearance (mm)</label>
 						<input id="jointClearance" data-action-setting="clearanceMm" type="number" min="0" max="5" step="0.1" placeholder="0.1" />
 					</div>
-					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet biscuit domino groove loose_tongue">
 						<label for="jointTrim">Trim</label>
 						<select id="jointTrim" data-action-setting="trim">
 							<option value="">preset default (none)</option>
@@ -236,7 +260,7 @@
 							<option value="b">Trim B flush</option>
 						</select>
 					</div>
-					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet">
+					<div class="field" data-kind="tongue_groove mortise_tenon dovetail finger half_lap rabbet biscuit domino groove loose_tongue">
 						<label for="jointKeepEnd">Keep end when trimming</label>
 						<select id="jointKeepEnd" data-action-setting="keepEnd">
 							<option value="">lower</option>
@@ -417,6 +441,10 @@
 					finger: "finger",
 					"half-lap": "half_lap",
 					rabbet: "rabbet",
+					biscuit: "biscuit",
+					domino: "domino",
+					groove: "groove",
+					"loose-tongue": "loose_tongue",
 				};
 
 				function readGlobalSettings() {

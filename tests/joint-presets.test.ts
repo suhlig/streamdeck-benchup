@@ -44,6 +44,58 @@ describe("resolveJointSettings", () => {
 		expect(joint.short).toBe("FINGER");
 		expect(joint.params).toEqual({ fingers: 6 });
 	});
+
+	it("includes the pocket-based joint presets", () => {
+		expect(resolveJointSettings({ preset: "biscuit" })).toEqual({
+			presetId: "biscuit",
+			label: "Lamello / biscuit",
+			short: "BISCUIT",
+			kind: "biscuit",
+			params: { pocket_width_mm: 30, pocket_thickness_mm: 4, pocket_depth_mm: 10, pocket_count: 1 },
+		});
+		expect(resolveJointSettings({ preset: "domino" })).toEqual({
+			presetId: "domino",
+			label: "Domino / loose tenon",
+			short: "DOMINO",
+			kind: "domino",
+			params: { pocket_width_mm: 20, pocket_thickness_mm: 6, pocket_depth_mm: 20, pocket_count: 1 },
+		});
+		for (const [presetId, kind] of [
+			["groove", "groove"],
+			["loose-tongue", "loose_tongue"],
+		] as const) {
+			const joint = resolveJointSettings({ preset: presetId });
+			expect(joint.kind).toBe(kind);
+			expect(joint.params).toEqual({ pocket_thickness_mm: 6, pocket_depth_mm: 10 });
+		}
+	});
+
+	it("lets pocket parameters be overridden", () => {
+		const joint = resolveJointSettings({
+			preset: "domino",
+			pocketWidthMm: 25,
+			pocketThicknessMm: "6.5",
+			pocketDepthMm: 30,
+			pocketCount: "2",
+			clearanceMm: "0.2",
+		});
+		expect(joint.params).toEqual({
+			pocket_width_mm: 25,
+			pocket_thickness_mm: 6.5,
+			pocket_depth_mm: 30,
+			pocket_count: 2,
+			clearance_mm: 0.2,
+		});
+	});
+
+	it("supports the pocket kinds as custom kinds", () => {
+		for (const kind of ["biscuit", "domino", "groove", "loose_tongue"] as const) {
+			const joint = resolveJointSettings({ preset: "custom", kind, pocketThicknessMm: 8, pocketDepthMm: 12 });
+			expect(joint.kind).toBe(kind);
+			expect(joint.label).toBe(kind.replace(/_/g, " "));
+			expect(joint.params).toEqual({ pocket_thickness_mm: 8, pocket_depth_mm: 12 });
+		}
+	});
 });
 
 describe("chooseJointRoles", () => {

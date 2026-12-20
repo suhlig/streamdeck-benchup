@@ -60,12 +60,14 @@ Adds a wood joint between exactly two selected boards in one batch with a `check
 
 Settings:
 
-- **Preset** — Shelf groove (`tongue_groove`), Mortise & tenon (`mortise_tenon`), Dovetail (`dovetail`), Finger joint (`finger`), Half-lap (`half_lap`), Rabbet (`rabbet`), or Custom.
+- **Preset** — Shelf groove (`tongue_groove`), Mortise & tenon (`mortise_tenon`), Dovetail (`dovetail`), Finger joint (`finger`), Half-lap (`half_lap`), Rabbet (`rabbet`), Lamello / biscuit (`biscuit`), Domino / loose tenon (`domino`), Groove (`groove`), Groove and loose tongue (`loose_tongue`), or Custom.
 - **Joint kind** — shown for Custom; chooses the CLI joint kind explicitly.
 - **Swap A/B roles** — reverses the role guess when your assembly is unusual.
-- **Overrides** (optional) — width ratio, height ratio, dovetail count, finger count, taper degrees, clearance mm, trim (`none`, `a`, or `b`), and kept end (`lower` or `upper`). Blank fields use the preset default.
+- **Overrides** (optional) — width ratio, height ratio, dovetail count, finger count, taper degrees, clearance mm, insert count, insert width mm, slot thickness mm, pocket depth per board mm, trim (`none`, `a`, or `b`), and kept end (`lower` or `upper`). Blank fields use the preset default.
 
-Preset defaults follow BenchUp's woodworking recipes where they differ from the CLI defaults: mortise & tenon uses width ratio 0.33 and height ratio 0.75; dovetail uses four dovetails, width ratio 0.5, and 8° taper; finger uses four fingers. Shelf groove and rabbet use BenchUp's defaults unless overridden.
+Preset defaults follow BenchUp's woodworking recipes where they differ from the CLI defaults: mortise & tenon uses width ratio 0.33 and height ratio 0.75; dovetail uses four dovetails, width ratio 0.5, and 8° taper; finger uses four fingers; Lamello / biscuit uses a 30 mm insert width, 4 mm slot thickness, 10 mm pocket depth, and one insert; Domino / loose tenon uses a 20 mm insert width, 6 mm slot thickness, 20 mm pocket depth, and one insert; Groove and Groove and loose tongue use a 6 mm slot thickness and 10 mm pocket depth. Shelf groove and rabbet use BenchUp's defaults unless overridden.
+
+Groove cuts only the receiving board B and leaves A flat; Groove and loose tongue cuts matching continuous grooves in both boards. The four pocket-based presets use BenchUp's `pocket_width_mm`, `pocket_thickness_mm`, `pocket_depth_mm`, and `pocket_count` joint parameters. BenchUp 0.7.6's CLI still rejects the `biscuit`, `domino`, `groove`, and `loose_tongue` kinds in `add_joint`, so those keys show BenchUp's error until the CLI exposes them (upstream issue #37); the presets, settings, and profile keys are ready for that support.
 
 Role heuristic: the thinner board is assumed to be A, the one that enters the other (shelf into side, apron into leg, back into side, drawer side into front). Equal thickness falls back to the smaller-volume board. If the new-check result contains `joint_roles_reversed`, the key shows **Flip A/B?** in amber and alerts; press the **Flip Joint** key rather than undoing and re-adding.
 
@@ -148,9 +150,9 @@ Joinery page:
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
-| | | | | |
+| Add Joint (Lamello / biscuit) | Add Joint (Domino / loose tenon) | Add Joint (Groove) | Add Joint (Groove and loose tongue) | |
 | Main | | | | |
 
-The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; both are retitled for clarity and need no plugin settings. The joinery page holds the four common Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. Add other Add Joint presets such as Half-lap, Rabbet, or Custom on the joinery page in the Stream Deck app when needed.
+The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; both are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
 
 The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.

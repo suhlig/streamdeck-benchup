@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-19
+- Amended by: [ADR 0009](0009-pocket-based-joint-presets.md) (pocket-based joint presets)
 
 ## Context
 

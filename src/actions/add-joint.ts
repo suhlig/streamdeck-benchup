@@ -6,11 +6,12 @@ import type { AddJointResult, CheckModelResult, SceneObject } from "../benchup/t
 import { getBenchUp } from "../settings.js";
 import { BenchUpKeyAction } from "./base.js";
 import { chooseJointRoles, resolveJointSettings, type JointSettings } from "./joint-presets.js";
+import { truncate } from "./helpers.js";
 import { COLORS, paintFailure, paintKey, paintSuccess } from "./ui.js";
 
 function defaultBadge(settings: JointSettings) {
 	const joint = resolveJointSettings(settings);
-	return { top: "Joint", main: joint.short, sub: joint.label, accent: COLORS.action };
+	return { top: "Joint", main: joint.short, sub: truncate(joint.label, 18), accent: COLORS.action };
 }
 
 function toRoleCandidate(object: SceneObject) {

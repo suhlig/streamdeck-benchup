@@ -137,7 +137,17 @@ export type BatchResult<T = Record<string, unknown>> = {
 	results?: T[];
 };
 
-export type JointKind = "mortise_tenon" | "half_lap" | "tongue_groove" | "rabbet" | "dovetail" | "finger";
+export type JointKind =
+	| "mortise_tenon"
+	| "half_lap"
+	| "tongue_groove"
+	| "rabbet"
+	| "dovetail"
+	| "finger"
+	| "biscuit"
+	| "domino"
+	| "groove"
+	| "loose_tongue";
 
 export type JointParams = {
 	depth_axis?: number;
@@ -148,6 +158,10 @@ export type JointParams = {
 	dovetails?: number;
 	taper_degrees?: number;
 	clearance_mm?: number;
+	pocket_width_mm?: number;
+	pocket_thickness_mm?: number;
+	pocket_depth_mm?: number;
+	pocket_count?: number;
 	trim?: "none" | "a" | "b";
 	keep_end?: "lower" | "upper";
 	trim_axis?: number;
