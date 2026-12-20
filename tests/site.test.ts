@@ -52,13 +52,14 @@ describe("documentation site", () => {
 			expect(html).toContain(`id="${slug}"`);
 			expect(html).toContain('href="index.html"');
 			expect(html).toContain('href="../assets/site.css"');
-			expect(html).toContain(`src="icons/${slug}.png"`);
-			expect(html).toContain(`srcset="icons/${slug}@2x.png 2x"`);
-			expect(existsSync(path.join(site, `actions/icons/${slug}.png`))).toBe(true);
-			expect(existsSync(path.join(site, `actions/icons/${slug}@2x.png`))).toBe(true);
+			expect(html).toContain(`src="keys/${slug}.png"`);
+			expect(html).toContain(`srcset="keys/${slug}@2x.png 2x"`);
+			expect(html).toContain('class="action-key"');
+			expect(existsSync(path.join(site, `actions/keys/${slug}.png`))).toBe(true);
+			expect(existsSync(path.join(site, `actions/keys/${slug}@2x.png`))).toBe(true);
 		}
 		const overview = readFileSync(path.join(site, "actions/index.html"), "utf8");
-		expect(overview).toContain('src="icons/grain.png"');
+		expect(overview).toContain('src="keys/grain.png"');
 	});
 
 	it("publishes the ADRs and their index", () => {

@@ -139,11 +139,18 @@ a {
 	margin: 24px 0 8px;
 }
 
-.action-icon {
-	width: 20px;
-	height: 20px;
-	margin-right: 8px;
-	vertical-align: -3px;
+.action-key {
+	width: 72px;
+	height: 72px;
+	margin-right: 12px;
+	vertical-align: middle;
+}
+
+.action-key-small {
+	width: 36px;
+	height: 36px;
+	margin-right: 10px;
+	vertical-align: middle;
 }
 
 .heading-anchor {
