@@ -1,6 +1,6 @@
 {
   "name": "streamdeck-benchup",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Stream Deck plugin for controlling BenchUp",
   "type": "module",

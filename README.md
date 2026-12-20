@@ -2,6 +2,19 @@
 
 A Stream Deck plugin that controls [BenchUp](https://benchup.io) from a 5×3 Stream Deck using the BenchUp CLI. The published documentation lives at [suhlig.github.io/streamdeck-benchup](https://suhlig.github.io/streamdeck-benchup/).
 
+## Install from a release
+
+This is the regular installation path for using the plugin and the bundled layout on your own Stream Deck. You need the Stream Deck app (7.1 or newer), BenchUp installed on the same computer, and the `benchup` CLI available to the plugin.
+
+1. Open the [latest GitHub release](https://github.com/suhlig/streamdeck-benchup/releases/latest) and download `it.uhlig.benchup.streamDeckPlugin` and `BenchUp.streamDeckProfile`.
+2. With the Stream Deck app running, open or double-click `it.uhlig.benchup.streamDeckPlugin` and confirm the install or update. Stream Deck adds or updates the BenchUp plugin; restart Stream Deck if the app asks you to.
+3. Open or double-click `BenchUp.streamDeckProfile`, or use **Profiles → Import** in the Stream Deck app. Choose your Stream Deck device if prompted. This adds the two-page BenchUp profile with the Main and Joinery pages.
+4. Click any BenchUp key in the Stream Deck app and expand **Connection & plugin settings** at the bottom of the property inspector. Leave the connection on **Live** for the project open in BenchUp, or choose **File** and enter your `.bup` project path.
+5. For Live mode, open your project in BenchUp and turn on **Settings → Agent connection → Allow agent connection**. The plugin reads BenchUp's local pairing token automatically; paste the pairing token into **Agent pairing token** if it cannot find it. For File mode, make sure BenchUp 0.7.1 or newer is installed so it reloads the saved project file.
+6. If `benchup` is not on `PATH` or in one of the plugin's standard locations, enter its absolute path in **BenchUp binary**. Press **Check Model** or **Bridge Status** to verify the connection: Check Model turns green, amber, or red, and Bridge Status shows Live or File with the project name.
+
+To update later, download the newer release and open the new `it.uhlig.benchup.streamDeckPlugin`; import the profile again only if you want the updated layout. The profile stores the per-key presets, while connection settings stay global and are not part of the profile. Long-press any BenchUp key on the deck to open its documentation.
+
 ## Through a furniture maker's eyes
 
 A furniture maker uses BenchUp at two rhythms. The mouse and keyboard draw boards, type dimensions, and move the camera. Between those edits are the repeated choices that make a piece furniture: which joint goes where, how a shelf enters a side, how many copies of a shelf are needed, how they are spaced, how far a rail sits back from a leg, which way the grain runs, and whether the model is still sound.
