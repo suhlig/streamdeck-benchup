@@ -134,4 +134,5 @@ npm run watch
 - [ADR 0007](docs/adr/0007-grain-remembered-direction.md) — project-scoped remembered grain direction, new-selection assignment, and same-selection cycling.
 - [ADR 0008](docs/adr/0008-long-press-at-threshold.md) — opening action documentation as soon as the long-press threshold is reached instead of on release.
 - [ADR 0009](docs/adr/0009-pocket-based-joint-presets.md) — pocket-based joint presets and their parameters, defaults, and CLI dependency.
+- [ADR 0010](docs/adr/0010-materials-page.md) — project-driven Materials page with stable material slots filled from materials in use.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.
