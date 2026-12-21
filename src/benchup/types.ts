@@ -6,6 +6,11 @@ export type Bounds = {
 	size?: number[];
 };
 
+export type MaterialSummary = {
+	id?: string;
+	name?: string;
+};
+
 export type SceneObject = {
 	id: number;
 	name?: string;
@@ -14,7 +19,7 @@ export type SceneObject = {
 	bounds_mm?: Bounds;
 	size_mm?: number[];
 	grain?: string | null;
-	material?: string | null;
+	material?: string | MaterialSummary | null;
 	tag?: string | null;
 	definition?: string | null;
 };

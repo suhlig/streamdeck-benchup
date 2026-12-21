@@ -8,7 +8,7 @@ import { DistributeAction } from "./actions/distribute.js";
 import { EstimateAction } from "./actions/estimate.js";
 import { FlipJointAction } from "./actions/flip-joint.js";
 import { GrainAction } from "./actions/grain.js";
-import { MaterialAction } from "./actions/material.js";
+import { MaterialSlotAction } from "./actions/material-slot.js";
 import { NudgeAction } from "./actions/nudge.js";
 import { RedoAction } from "./actions/redo.js";
 import { BridgeStatusAction } from "./actions/status.js";
@@ -28,6 +28,6 @@ streamDeck.actions.registerAction(new CopyAction());
 streamDeck.actions.registerAction(new DistributeAction());
 streamDeck.actions.registerAction(new NudgeAction());
 streamDeck.actions.registerAction(new GrainAction());
-streamDeck.actions.registerAction(new MaterialAction());
+streamDeck.actions.registerAction(new MaterialSlotAction());
 
 streamDeck.connect();

@@ -9,6 +9,8 @@ export type StoredSettings = {
 	docsUrl?: string;
 	grainProject?: string;
 	grainAxis?: string;
+	materialProject?: string;
+	materialSlots?: Record<string, string>;
 };
 
 export type BenchUpConfig = {

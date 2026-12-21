@@ -8,7 +8,7 @@ This is the regular installation path for using the plugin and the bundled layou
 
 1. Open the [latest GitHub release](https://github.com/suhlig/streamdeck-benchup/releases/latest) and download `it.uhlig.benchup.streamDeckPlugin` and `BenchUp.streamDeckProfile`.
 2. With the Stream Deck app running, open or double-click `it.uhlig.benchup.streamDeckPlugin` and confirm the install or update. Stream Deck adds or updates the BenchUp plugin; restart Stream Deck if the app asks you to.
-3. Open or double-click `BenchUp.streamDeckProfile`, or use **Profiles → Import** in the Stream Deck app. Choose your Stream Deck device if prompted. This adds the two-page BenchUp profile with the Main and Joinery pages.
+3. Open or double-click `BenchUp.streamDeckProfile`, or use **Profiles → Import** in the Stream Deck app. Choose your Stream Deck device if prompted. This adds the three-page BenchUp profile with the Main, Joinery, and Materials pages.
 4. Click any BenchUp key in the Stream Deck app and expand **Connection & plugin settings** at the bottom of the property inspector. Leave the connection on **Live** for the project open in BenchUp, or choose **File** and enter your `.bup` project path.
 5. For Live mode, open your project in BenchUp and turn on **Settings → Agent connection → Allow agent connection**. The plugin reads BenchUp's local pairing token automatically; paste the pairing token into **Agent pairing token** if it cannot find it. For File mode, make sure BenchUp 0.7.1 or newer is installed so it reloads the saved project file.
 6. If `benchup` is not on `PATH` or in one of the plugin's standard locations, enter its absolute path in **BenchUp binary**. Press **Check Model** or **Bridge Status** to verify the connection: Check Model turns green, amber, or red, and Bridge Status shows Live or File with the project name.
@@ -33,7 +33,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Distribute** — spaces selected shelves or slats evenly between the surrounding boards, with auto-detected inner bounds or explicit From/To.
 - **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
 - **Grain** — remembers the last used direction, starting at X in a new project; a new selection gets that direction, and pressing again with the same selection advances X → Y → Z → X.
-- **Material** — applies a stock material name, grain, and tag preset to the selection in one batch and one undo step.
+- **Material Slot** — assigns a stock material in use in the open BenchUp project to the selection in one undo step; the Materials page fills thirteen slot keys from the project and remembers each material's slot.
 - **Cut List** — summarizes piece count and material area on the key and logs the full result.
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
 - **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
@@ -44,14 +44,14 @@ Estimate and Bridge Status remain in the plugin's action list for a reports or s
 
 ## Included profile
 
-`profiles/BenchUp.streamDeckProfile` contains a 5×3 main page and a dedicated joinery page as a starting point.
+`profiles/BenchUp.streamDeckProfile` contains 5×3 Main, Joinery, and Materials pages as a starting point.
 
 Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | Cut List | Grain |
-| | | Material | | |
+| | | | | |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
 Joinery page:
@@ -60,9 +60,17 @@ Joinery page:
 | --- | --- | --- | --- | --- |
 | Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
 | Add Joint (Lamello / biscuit) | Add Joint (Domino / loose tenon) | Add Joint (Groove) | Add Joint (Groove and loose tongue) | |
-| Main | | | | |
+| Main | | | | Materials |
 
-The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page uses **Previous Page**, both retitled for clarity. The joinery page holds eight Add Joint presets and Flip Joint; Half-lap, Rabbet, and Custom remain available in the Add Joint property inspector. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Material key in the profile starts without a material name; configure its stock material in the property inspector. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) are global and are not part of the profile.
+Materials page:
+
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 |
+| Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
+| Joinery | Slot 10 | Slot 11 | Slot 12 | |
+
+The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, the lower-left **Main** key on the joinery page uses **Previous Page**, the lower-right **Materials** key on the joinery page uses **Next Page**, and the lower-left **Joinery** key on the materials page uses **Previous Page**, all retitled for clarity. The joinery page holds eight Add Joint presets and Flip Joint; Half-lap, Rabbet, and Custom remain available in the Add Joint property inspector. The materials page holds thirteen Material Slot keys numbered `0` to `12`; their labels and targets come from the materials in use in the open BenchUp project, with stable per-project slot bindings. The lower-right key on the materials page is left free so a Next Page action can be added if the page ever grows. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) and Material Slot bindings are global and are not part of the profile.
 
 ## Requirements
 

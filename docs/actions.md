@@ -121,28 +121,26 @@ Grain remembers the last used direction per BenchUp project and starts at X in a
 
 There are no per-key settings. The key shows the remembered or just-applied direction. Long press opens this section when the hold threshold is reached.
 
-## Material
+## Material Slot
 
-Applies the configured stock material, grain, and tag changes to all selected boards in one batch and one undo step. The key label shows the material name, tag, or grain depending on what is configured.
+Assigns a stock material that is already in use in the open BenchUp project to all selected boards in one undo step. The shipped profile has a **Materials** page of thirteen Material Slot keys numbered `0` to `12`. Slot numbers are an implementation detail of the `slot` setting; the page fills each key with one material the project uses, and the lower-right key is left free for a future Next Page action.
 
-Settings:
+Materials enter the page after their first use: create the stock material and assign it once interactively in BenchUp. The page lists distinct materials referenced by at least one scene object, showing each material's name from the stock catalog and its stock dimensions (thickness, or thickness × width × length) as the secondary line where the catalog provides them. A material that exists in the catalog but is not assigned to any board has no key yet.
 
-- **Stock material name** — matched case-insensitively against the project's stock materials. A UUID is also accepted as an exact material id. Leave empty when only grain or tag changes are wanted.
-- **Grain** — leave unchanged, X, Y, or Z; default leave unchanged.
-- **Tag** — optional tag name; BenchUp creates the tag when missing.
+Slot bindings are remembered per BenchUp project in global settings, keyed by `project.file` falling back to `project.name`. A material still in use keeps its slot; a material no longer in use loses it; newly in-use materials take the lowest-numbered free slots, ordered case-insensitively by material name with the material id as tie-breaker. Changing to another project resets the stored map. Renaming a stock material updates the key label on the next refresh without moving its slot. A project with more than thirteen in-use materials shows the first thirteen; the overflow is logged. Placed on additional keys manually, each key's **Slot** setting picks a slot from `0` to `12`; reusing a slot duplicates it.
 
-A material key with no name, no grain, and no tag is refused. If the name is not found, the key shows an error and the hint lists the available stock material names. Because names must be unique to be unambiguous, use the UUID form if a project has two stock materials with the same name and different sizes. Applying material, grain, and tag together is one undo step, which makes a single key a complete finishing preset for a part.
+While at least one Material Slot key is visible, the action reads `get_scene` once when the page appears and refreshes every 10 seconds, repainting all visible slots from the shared snapshot. The timer stops when no Material Slot key is visible, so there is no background polling. Settings changes repaint the affected key. An empty slot shows an idle badge and pressing it alerts with a hint to assign the material in BenchUp first. Pressing a filled slot with a selection calls `set_material` for all selected object ids in one undo step; an empty selection alerts. A successful press shows OK, and long press opens this section.
 
 ## The shipped 5×3 profile
 
-The repository includes `profiles/BenchUp.streamDeckProfile` with two pages, **Main** and **Joinery**, so the joinery actions have a page of their own.
+The repository includes `profiles/BenchUp.streamDeckProfile` with three pages, **Main**, **Joinery**, and **Materials**, so the joinery actions and project materials have pages of their own.
 
 Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | Cut List | Grain |
-| | | Material | | |
+| | | | | |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
 Joinery page:
@@ -151,8 +149,16 @@ Joinery page:
 | --- | --- | --- | --- | --- |
 | Add Joint (Shelf groove) | Add Joint (Mortise & tenon) | Add Joint (Dovetail) | Add Joint (Finger) | Flip Joint |
 | Add Joint (Lamello / biscuit) | Add Joint (Domino / loose tenon) | Add Joint (Groove) | Add Joint (Groove and loose tongue) | |
-| Main | | | | |
+| Main | | | | Materials |
 
-The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; both are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
+Materials page:
 
-The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
+| | | | | |
+| --- | --- | --- | --- | --- |
+| Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 |
+| Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
+| Joinery | Slot 10 | Slot 11 | Slot 12 | |
+
+The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
+
+The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.

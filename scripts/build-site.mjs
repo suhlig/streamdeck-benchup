@@ -23,7 +23,7 @@ const actionPages = [
 	{ slug: "nudge", title: "Nudge", icon: "nudge" },
 	{ slug: "distribute", title: "Distribute", icon: "distribute" },
 	{ slug: "grain", title: "Grain", icon: "grain" },
-	{ slug: "material", title: "Material", icon: "material" },
+	{ slug: "material-slot", title: "Material Slot", icon: "material-slot" },
 ];
 
 const actionBySlug = new Map(actionPages.map((entry) => [entry.slug, entry]));

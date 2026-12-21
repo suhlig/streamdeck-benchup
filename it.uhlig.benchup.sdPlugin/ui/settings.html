@@ -347,30 +347,17 @@
 
 			<section data-action-section="it.uhlig.benchup.grain" hidden>
 				<h2>Grain</h2>
-				<div class="hint">A new project starts on X. Pressing Grain with a new selection applies the last used direction; pressing again with the same selection advances X → Y → Z → X and remembers the new direction for the next selection. Long press opens docs. Combine with a Material preset key for material + grain + tag in one undo step.</div>
+				<div class="hint">A new project starts on X. Pressing Grain with a new selection applies the last used direction; pressing again with the same selection advances X → Y → Z → X and remembers the new direction for the next selection. Long press opens docs.</div>
 			</section>
 
-			<section data-action-section="it.uhlig.benchup.material" hidden>
-				<h2>Material</h2>
+			<section data-action-section="it.uhlig.benchup.material-slot" hidden>
+				<h2>Material Slot</h2>
 				<div class="field">
-					<label for="materialName">Stock material name</label>
-					<input id="materialName" data-action-setting="materialName" type="text" placeholder="e.g. 18mm Birch Ply" autocomplete="off" spellcheck="false" />
-					<div class="hint">Matched case-insensitively against the project's stock materials. Leave empty to set only grain or tag.</div>
+					<label for="materialSlot">Slot</label>
+					<input id="materialSlot" data-action-setting="slot" type="number" min="0" max="12" step="1" placeholder="0" />
+					<div class="hint">Zero-based slot from 0 to 12. The shipped Materials page fills slots 0–12 with the project's in-use materials and keeps the lower-right key free for a future next page.</div>
 				</div>
-				<div class="field">
-					<label for="materialGrain">Grain</label>
-					<select id="materialGrain" data-action-setting="grain">
-						<option value="keep">Leave unchanged</option>
-						<option value="x">X — width</option>
-						<option value="y">Y — depth</option>
-						<option value="z">Z — height</option>
-					</select>
-				</div>
-				<div class="field">
-					<label for="materialTag">Tag</label>
-					<input id="materialTag" data-action-setting="tag" type="text" placeholder="optional tag name" autocomplete="off" spellcheck="false" />
-				</div>
-				<div class="hint">All configured changes are sent as one batch and one undo step.</div>
+				<div class="hint">Press to assign the slot's material to the selection in one undo step. Empty slots show an idle badge; assign a material once in BenchUp to make it appear here. Long press opens docs.</div>
 			</section>
 
 			<section data-action-unknown hidden>

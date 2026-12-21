@@ -234,17 +234,17 @@
 			]
 		},
 		{
-			"Name": "Material",
-			"UUID": "it.uhlig.benchup.material",
-			"Icon": "imgs/actions/material/icon",
-			"Tooltip": "Assign a stock material, grain and tag preset to the selected boards in one undo step. Long press opens the documentation.",
+			"Name": "Material Slot",
+			"UUID": "it.uhlig.benchup.material-slot",
+			"Icon": "imgs/actions/material-slot/icon",
+			"Tooltip": "Assign a stock material in use in the project to the selected boards. Long press opens the documentation.",
 			"Controllers": [
 				"Keypad"
 			],
 			"SupportedInMultiActions": true,
 			"States": [
 				{
-					"Image": "imgs/actions/material/key",
+					"Image": "imgs/actions/material-slot/key",
 					"ShowTitle": false
 				}
 			]

@@ -20,7 +20,7 @@ const actionPages = [
 	"nudge",
 	"distribute",
 	"grain",
-	"material",
+	"material-slot",
 ];
 
 describe("documentation site", () => {
