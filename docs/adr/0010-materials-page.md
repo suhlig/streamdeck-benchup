@@ -19,15 +19,15 @@ BenchUp's CLI provides what the page needs. `get_scene` returns every scene obje
 
 ### Materials page and slot keys
 
-The bundled `profiles/BenchUp.streamDeckProfile` gains a third page named **Materials**, after Main and Joinery. It holds fourteen Material Slot keys and one built-in navigation key:
+The bundled `profiles/BenchUp.streamDeckProfile` gains a third page named **Materials**, after Main and Joinery. It holds thirteen Material Slot keys and one built-in navigation key, and leaves the lower-right key free for a potential next page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
-| Slot 1 | Slot 2 | Slot 3 | Slot 4 | Slot 5 |
-| Slot 6 | Slot 7 | Slot 8 | Slot 9 | Slot 10 |
-| Joinery | Slot 11 | Slot 12 | Slot 13 | Slot 14 |
+| Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 |
+| Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
+| Joinery | Slot 10 | Slot 11 | Slot 12 | Free |
 
-Each slot key is a new action type, **Material Slot** (`it.uhlig.benchup.material-slot`), with a per-key `slot` setting from 1 to 14. Empty slots show an idle badge; filled slots show the material assigned to that slot. The action can also be placed manually on any key and its slot chosen in the property inspector.
+Each slot key is a new action type, **Material Slot** (`it.uhlig.benchup.material-slot`), with a per-key `slot` setting from 0 to 12. Slot numbers are zero-based and only an implementation detail of that setting; the property inspector and documentation can present them as plain slot numbers. Empty slots show an idle badge; filled slots show the material assigned to that slot. The action can also be placed manually on any key and its slot chosen in the property inspector.
 
 The profile keeps the page order Main, Joinery, Materials and navigates between adjacent pages with Stream Deck's built-in **Next Page** and **Previous Page** actions. The existing lower-right **Joinery** key on Main (Next Page) and lower-left **Main** key on Joinery (Previous Page) stay. Joinery gains a **Materials** Next Page key in the empty lower-right slot at row 2, column 4, and the **Joinery** Previous Page key on Materials sits in the lower-left slot at row 2, column 0. Next Page and Previous Page depend on page order, so reordering pages in the Stream Deck app changes where the navigation keys lead.
 
@@ -52,7 +52,7 @@ Slot bindings are remembered per BenchUp project, like Grain's remembered direct
 
 Keeping slots stable matters because a new material appearing mid-project must not shift every existing button and invite a wrong assignment. Names are still read from the project on each refresh, so renaming a stock material updates the key label without moving the slot.
 
-There are fourteen slots because one of the fifteen keys on the 5×3 page is needed for navigation. A project with more than fourteen in-use materials shows the first fourteen; the overflow is logged and noted in the documentation. Pagination or a second Materials page is out of scope.
+There are thirteen slots because one of the fifteen keys on the 5×3 page is needed for navigation and the lower-right key is kept free so a Next Page action can be added if a second Materials page is ever designed. A project with more than thirteen in-use materials shows the first thirteen; the overflow is logged and noted in the documentation. Pagination or a second Materials page is out of scope.
 
 ### Refresh and press behaviour
 
@@ -76,7 +76,7 @@ The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plu
 
 ### Negative and tradeoffs
 
-- The page is capped at fourteen materials; larger material sets need a future paging or layout design.
+- The page is capped at thirteen materials; larger material sets need a future paging or layout design, for which the lower-right key is left free.
 - Creating a stock material and making its very first assignment remains interactive in BenchUp; a newly created but unused stock material has no key.
 - Slot bindings reset when the plugin switches to a different project and back, because the remembered map follows one project like Grain's state; this can reassign slots for a revisited project.
 - A material that leaves use releases its slot, so if it returns later it may land in a different free slot.
