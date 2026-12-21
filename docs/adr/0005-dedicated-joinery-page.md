@@ -4,6 +4,7 @@
 - Date: 2026-12-19
 - Supersedes in part: ADR 0002 (flat 15-key main-page layout)
 - Amended by: [ADR 0009](0009-pocket-based-joint-presets.md) (joinery page layout)
+- Amended by: [ADR 0010](0010-materials-page.md) (Main-page Material key removed)
 
 ## Context
 

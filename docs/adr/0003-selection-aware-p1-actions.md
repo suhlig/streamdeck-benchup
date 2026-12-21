@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-19
 - Amended by: [ADR 0009](0009-pocket-based-joint-presets.md) (pocket-based joint presets)
+- Superseded in part by: [ADR 0010](0010-materials-page.md) (configured Material action retired; replaced by Material Slot keys)
 
 ## Context
 

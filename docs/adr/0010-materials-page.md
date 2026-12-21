@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
-- Relates to: [ADR 0003](0003-selection-aware-p1-actions.md) (Material action and one-step batches), [ADR 0005](0005-dedicated-joinery-page.md) (dedicated profile pages and navigation), [ADR 0007](0007-grain-remembered-direction.md) (project-scoped memory)
+- Supersedes in part: [ADR 0002](0002-stream-deck-action-portfolio.md) (Material action portfolio entry), [ADR 0003](0003-selection-aware-p1-actions.md) (Material action semantics), [ADR 0005](0005-dedicated-joinery-page.md) (Main-page Material key)
+- Relates to: [ADR 0007](0007-grain-remembered-direction.md) (project-scoped memory)
 
 ## Context
 
@@ -30,7 +31,9 @@ Each slot key is a new action type, **Material Slot** (`it.uhlig.benchup.materia
 
 The profile keeps the page order Main, Joinery, Materials and navigates between adjacent pages with Stream Deck's built-in **Next Page** and **Previous Page** actions. The existing lower-right **Joinery** key on Main (Next Page) and lower-left **Main** key on Joinery (Previous Page) stay. Joinery gains a **Materials** Next Page key in the empty lower-right slot at row 2, column 4, and the **Joinery** Previous Page key on Materials sits in the lower-left slot at row 2, column 0. Next Page and Previous Page depend on page order, so reordering pages in the Stream Deck app changes where the navigation keys lead.
 
-The existing **Material** action stays as the configured material + grain + tag preset. Material Slot is a separate action type because its binding is dynamic and project-driven, not configured text.
+The existing **Material** action and its Main-page key are retired. Once Material Slot covers material assignment automatically, the old action's only remaining value is a configured material + grain + tag preset, which does not justify a second material action and an unconfigured key in the shipped layout. Implementation removes `it.uhlig.benchup.material` from the manifest, plugin registration, source, property inspector, action documentation, static site action list, and the profile's Main page. Material Slot is a new action type whose binding is dynamic and project-driven, not configured text.
+
+Retiring the action drops the combined material + grain + tag one-step preset and the tag key; grain remains on the Grain action, and tags stay in the BenchUp app. Users who configured Material keys in an imported profile lose those keys and can place Material Slot keys instead. The Main page's center slot becomes empty, and the Materials page is reached through Joinery.
 
 ### In-use materials
 
@@ -59,7 +62,7 @@ On a short press, the action resolves its slot to a material id and reads the cu
 
 ### Implementation surface
 
-The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plugin registration, key-cap images, property inspector section, `docs/actions.md`, and the static site action list. Pure helpers extract in-use materials from a scene summary and reconcile slot bindings, so slot ordering, stability, removal, project reset, and overflow are unit-tested without the CLI. `SceneObject.material` is widened to accept the CLI's `{id, name}` summary and, defensively, a string form.
+The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plugin registration, key-cap images, property inspector section, `docs/actions.md`, and the static site action list. It removes the `it.uhlig.benchup.material` action from the manifest, registration, source, property inspector, documentation, site action list, image assets, and the shipped profile's Main page. Pure helpers extract in-use materials from a scene summary and reconcile slot bindings, so slot ordering, stability, removal, project reset, and overflow are unit-tested without the CLI. `SceneObject.material` is widened to accept the CLI's `{id, name}` summary and, defensively, a string form.
 
 ## Consequences
 
@@ -69,7 +72,7 @@ The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plu
 - A new material assigned once in BenchUp appears in a free slot on a later refresh without disturbing existing buttons.
 - Assignment from the deck is one press, one `set_material` call, and one undo step, and uses material UUIDs so duplicate names cannot mis-target.
 - Polling happens only while the Materials page is visible, matching the bounded polling behaviour of Bridge Status without permanent background traffic.
-- The existing Material preset keeps working for combined material, grain, and tag assignments.
+- Only one material concept remains: Material Slot covers material assignment, and the manifest, property inspector, documentation, and shipped layout drop a duplicate static action that started unconfigured.
 
 ### Negative and tradeoffs
 
@@ -80,6 +83,8 @@ The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plu
 - New in-use materials can take up to one refresh interval to appear while the page is already visible.
 - Next Page and Previous Page navigation depends on page order; reordering pages in the Stream Deck app changes which page the navigation keys lead to.
 - Manual placement of additional Material Slot keys can duplicate a slot unless the user picks an unused slot number.
+- Existing profiles with configured Material keys lose those keys and need Material Slot replacements.
+- The combined material + grain + tag preset is gone, and tags have no deck action; grain remains on its own key.
 
 ## Alternatives considered
 
@@ -90,6 +95,7 @@ The change adds the `it.uhlig.benchup.material-slot` action to the manifest, plu
 | List every stock material in the project catalog, used or not | Shows materials that have never been assigned, bypasses the agreed interactive first assignment, and fills the page with unused entries. |
 | Create stock materials or enter names and dimensions from the deck | The deck has no text or numeric entry flow suited to it; creation is a deliberate interactive step in BenchUp. |
 | One action type per material | Materials are project data and unknown at build time; a single slot action with per-key slot number keeps the manifest small. |
-| Extend the existing Material action with a slot mode | Mixes static preset text and grain/tag settings with dynamic project binding in one property inspector; keeping them separate keeps both menus legible. |
+| Keep the existing Material action and Main-page key alongside Material Slot | Leaves two material actions with overlapping purposes and an unconfigured key in the shipped layout; the combined material + grain + tag preset is too niche to justify that. |
+| Extend the existing Material action with a slot mode | Mixes static preset text and grain/tag settings with dynamic project binding in one property inspector; a dedicated slot action is clearer and lets the configured Material action be retired. |
 | Poll continuously from a plugin timer regardless of visibility | Adds background CLI traffic when the page is not in use; polling while the page is visible is enough for the material workflow. |
 | Build the page with dynamically added Stream Deck keys | The Stream Deck profile format and SDK cannot create or remove key instances at runtime; keys must be placed in advance. |
