@@ -17,7 +17,7 @@
     },
     {
       "description": "Group non-major TypeScript and Node tooling updates",
-      "matchPackageNames": ["typescript", "tslib", "@types/node", "@tsconfig/node24"],
+      "matchPackageNames": ["typescript", "tslib", "@types/node", "@tsconfig/node26"],
       "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
       "groupName": "TypeScript tooling"
     },
