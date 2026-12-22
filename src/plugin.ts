@@ -12,8 +12,10 @@ import { NudgeAction } from "./actions/nudge.js";
 import { RedoAction } from "./actions/redo.js";
 import { BridgeStatusAction } from "./actions/status.js";
 import { UndoAction } from "./actions/undo.js";
+import { handleLogCommand, parseLogCommand, pluginLogDirectory } from "./logging.js";
 
 streamDeck.logger.setLevel("info");
+streamDeck.logger.info(`BenchUp: plugin log directory ${pluginLogDirectory()}`);
 
 streamDeck.actions.registerAction(new UndoAction());
 streamDeck.actions.registerAction(new RedoAction());
@@ -27,5 +29,17 @@ streamDeck.actions.registerAction(new DistributeAction());
 streamDeck.actions.registerAction(new NudgeAction());
 streamDeck.actions.registerAction(new GrainAction());
 streamDeck.actions.registerAction(new MaterialSlotAction());
+
+streamDeck.ui.onSendToPlugin((ev) => {
+	const command = parseLogCommand(ev.payload);
+	if (!command) {
+		return;
+	}
+	void handleLogCommand(command)
+		.then((payload) => streamDeck.ui.sendToPropertyInspector(payload))
+		.catch((error) => {
+			streamDeck.logger.warn(`BenchUp: log command ${command} failed: ${String(error)}`);
+		});
+});
 
 streamDeck.connect();

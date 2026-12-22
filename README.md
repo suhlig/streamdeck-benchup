@@ -89,6 +89,23 @@ Select any BenchUp action and open its property inspector. Per-action settings a
 - **Bridge port** — optional, only needed if `BENCHUP_BRIDGE_PORT` was changed in BenchUp.
 - **Action docs URL** — base URL opened by a long press; when it ends with `/`, the action's `<action>.html` page is appended, otherwise `#<action>` is appended to a single-page document.
 
+## Troubleshooting
+
+Every failed key press writes the full error and hint to the plugin log. Select any BenchUp action in the Stream Deck app and open **Connection & plugin settings → Latest plugin log** to read the most recent 40 lines, refresh them, open the log file in your default text editor, or reveal its folder.
+
+The plugin log files are also on disk, in the `logs` folder inside the installed plugin:
+
+- macOS: `~/Library/Application Support/com.elgato.StreamDeck/Plugins/it.uhlig.benchup.sdPlugin/logs/`
+- Windows: `%APPDATA%\Elgato\StreamDeck\Plugins\it.uhlig.benchup.sdPlugin\logs\`
+
+Stream Deck's SDK logger rotates the files as `it.uhlig.benchup.0.log`, `.1.log`, and so on, keeping ten files; the lowest rotation number is the newest file. To read the latest log from a terminal on macOS:
+
+```sh
+tail -n 40 "$HOME/Library/Application Support/com.elgato.StreamDeck/Plugins/it.uhlig.benchup.sdPlugin/logs/it.uhlig.benchup.0.log"
+```
+
+Stream Deck's own application log and the plugin process output are separate, in `~/Library/Logs/ElgatoStreamDeck/` (`StreamDeck.log` and `it.uhlig.benchup0.log`).
+
 ## Build and test
 
 ```sh
@@ -143,4 +160,5 @@ npm run watch
 - [ADR 0009](docs/adr/0009-pocket-based-joint-presets.md) — pocket-based joint presets and their parameters, defaults, and CLI dependency.
 - [ADR 0010](docs/adr/0010-materials-page.md) — project-driven Materials page with stable material slots filled from materials in use.
 - [ADR 0011](docs/adr/0011-remove-cut-list-action.md) — removing the Cut List action and its Main-page key.
+- [ADR 0012](docs/adr/0012-property-inspector-plugin-log.md) — reading the latest plugin log in the property inspector and documenting the log locations.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

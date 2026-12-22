@@ -159,6 +159,68 @@
 				font-weight: 600;
 			}
 
+			details.log-panel {
+				margin-top: 12px;
+				border-top: 1px solid var(--border);
+				padding-top: 10px;
+			}
+
+			details.log-panel > summary {
+				cursor: pointer;
+				font-weight: 600;
+				color: var(--text);
+			}
+
+			details.log-panel[open] > summary {
+				margin-bottom: 8px;
+			}
+
+			.log-path {
+				color: var(--muted);
+				font-size: 12px;
+				word-break: break-all;
+			}
+
+			.log-buttons {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 6px;
+				margin: 8px 0;
+			}
+
+			button {
+				padding: 6px 10px;
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				background: var(--panel);
+				color: var(--text);
+				font: inherit;
+				cursor: pointer;
+			}
+
+			button:hover {
+				border-color: var(--accent);
+			}
+
+			button:focus {
+				outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+				outline-offset: 1px;
+			}
+
+			.log-tail {
+				margin: 0;
+				padding: 8px;
+				max-height: 220px;
+				overflow: auto;
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				background: #17171a;
+				color: var(--text);
+				font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				white-space: pre-wrap;
+				word-break: break-word;
+			}
+
 			.connection {
 				margin-top: 10px;
 				color: var(--danger);
@@ -403,6 +465,16 @@
 			<div class="note">
 				<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.
 			</div>
+			<details id="log-panel" class="log-panel" open>
+				<summary>Latest plugin log</summary>
+				<div id="log-path" class="log-path">Open this section to load the latest plugin log.</div>
+				<div class="log-buttons">
+					<button type="button" id="log-refresh">Refresh</button>
+					<button type="button" id="log-open">Open log file</button>
+					<button type="button" id="log-reveal">Reveal folder</button>
+				</div>
+				<pre id="log-tail" class="log-tail" aria-live="polite"></pre>
+			</details>
 		</details>
 
 		<div id="connection" class="connection" role="status"></div>
@@ -413,6 +485,12 @@
 				const actionFields = Array.from(document.querySelectorAll("[data-action-setting]"));
 				const connectionLabel = document.getElementById("connection");
 				const globalPanel = document.getElementById("global-panel");
+				const logPanel = document.getElementById("log-panel");
+				const logPath = document.getElementById("log-path");
+				const logTail = document.getElementById("log-tail");
+				const logRefresh = document.getElementById("log-refresh");
+				const logOpen = document.getElementById("log-open");
+				const logReveal = document.getElementById("log-reveal");
 				let socket;
 				let propertyInspectorUuid;
 				let actionUuid = "";
@@ -563,6 +641,64 @@
 					socket.send(JSON.stringify(payload));
 				}
 
+				function sendPluginCommand(command) {
+					if (!socket || socket.readyState !== WebSocket.OPEN || !actionUuid || !actionContext) {
+						return false;
+					}
+					send({ event: "sendToPlugin", action: actionUuid, context: actionContext, payload: { command } });
+					return true;
+				}
+
+				function requestLogTail() {
+					if (!socket || socket.readyState !== WebSocket.OPEN) {
+						return;
+					}
+					if (!actionUuid || !actionContext) {
+						logPath.textContent = "Select a BenchUp key to read its plugin log.";
+						logTail.textContent = "";
+						return;
+					}
+					logPath.textContent = "Loading latest plugin log…";
+					sendPluginCommand("logTail");
+				}
+
+				function formatLogTime(iso) {
+					if (!iso) {
+						return "";
+					}
+					const date = new Date(iso);
+					return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+				}
+
+				function renderLogTail(payload) {
+					if (!payload || payload.command !== "logTail") {
+						return;
+					}
+					if (!payload.ok) {
+						logPath.textContent = payload.error || "Could not read the plugin log.";
+						logTail.textContent = "";
+						return;
+					}
+					if (!payload.found) {
+						logPath.textContent = payload.directory ? `No plugin log yet — ${payload.directory}` : "No plugin log yet.";
+						logTail.textContent = "";
+						return;
+					}
+					const updated = formatLogTime(payload.updatedAt);
+					logPath.textContent = updated ? `${payload.path} · updated ${updated}` : payload.path;
+					logTail.textContent = payload.text && payload.text.length > 0 ? payload.text : "(empty log)";
+					logTail.scrollTop = logTail.scrollHeight;
+				}
+
+				function renderLogAction(payload) {
+					if (!payload || (payload.command !== "openLog" && payload.command !== "revealLog")) {
+						return;
+					}
+					if (!payload.ok && payload.error) {
+						logPath.textContent = payload.error;
+					}
+				}
+
 				function saveGlobalSettings(immediate = false) {
 					clearTimeout(globalSaveTimer);
 					const commit = () => {
@@ -625,6 +761,31 @@
 					});
 				}
 
+				if (logPanel) {
+					logPanel.addEventListener("toggle", () => {
+						if (logPanel.open) {
+							requestLogTail();
+						}
+					});
+				}
+				if (logRefresh) {
+					logRefresh.addEventListener("click", requestLogTail);
+				}
+				if (logOpen) {
+					logOpen.addEventListener("click", () => {
+						if (!sendPluginCommand("openLog")) {
+							logPath.textContent = "Select a BenchUp key to open its plugin log.";
+						}
+					});
+				}
+				if (logReveal) {
+					logReveal.addEventListener("click", () => {
+						if (!sendPluginCommand("revealLog")) {
+							logPath.textContent = "Select a BenchUp key to reveal its plugin log folder.";
+						}
+					});
+				}
+
 				window.connectElgatoStreamDeckSocket = (port, uuid, eventName, info, actionInfo) => {
 					propertyInspectorUuid = uuid;
 					try {
@@ -652,6 +813,9 @@
 						if (actionUuid && actionContext) {
 							send({ event: "getSettings", action: actionUuid, context: actionContext });
 						}
+						if (logPanel && logPanel.open) {
+							requestLogTail();
+						}
 					};
 					socket.onmessage = (message) => {
 						let event;
@@ -665,6 +829,13 @@
 						}
 						if (event.event === "didReceiveSettings") {
 							applyActionSettings(event.payload && event.payload.settings);
+						}
+						if (event.event === "sendToPropertyInspector") {
+							if (event.payload && event.payload.command === "logTail") {
+								renderLogTail(event.payload);
+							} else {
+								renderLogAction(event.payload);
+							}
 						}
 					};
 					socket.onerror = () => {

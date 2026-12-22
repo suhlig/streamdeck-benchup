@@ -26,7 +26,7 @@ Production work follows the same order in miniature: add the joint, check it, re
 
 Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for 500 ms) opens the documentation for that action in your default browser instead of running it; the documentation opens as soon as the hold threshold is reached, without waiting for release, and releasing the key afterwards does nothing. The docs base URL defaults to `https://suhlig.github.io/streamdeck-benchup/actions/`, so each action opens its own page (for example `actions/add-joint.html`); it can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` single-page file where an `#anchor` is appended instead. Short actions still run on key release so a long press can be distinguished without running both behaviours.
 
-A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
+A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. Read the latest lines under **Connection & plugin settings → Latest plugin log** in the property inspector, and see Troubleshooting below for the log paths. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
 
 Selection-aware keys read the current selection from BenchUp. Make the selection in the editor before pressing the key.
 
@@ -158,3 +158,20 @@ Materials page:
 The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
 
 The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
+
+## Troubleshooting
+
+When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select any BenchUp action in the Stream Deck app, open **Connection & plugin settings**, and use the **Latest plugin log** section to read the most recent 40 lines, refresh them, open the log file in your default text editor, or reveal its folder.
+
+The plugin log lives in the `logs` folder inside the installed plugin:
+
+- macOS: `~/Library/Application Support/com.elgato.StreamDeck/Plugins/it.uhlig.benchup.sdPlugin/logs/`
+- Windows: `%APPDATA%\Elgato\StreamDeck\Plugins\it.uhlig.benchup.sdPlugin\logs\`
+
+The Stream Deck SDK logger rotates the files as `it.uhlig.benchup.0.log`, `it.uhlig.benchup.1.log`, and so on, keeping at most ten files; the lowest rotation number is the newest file. From a terminal on macOS you can read the latest lines directly:
+
+```sh
+tail -n 40 "$HOME/Library/Application Support/com.elgato.StreamDeck/Plugins/it.uhlig.benchup.sdPlugin/logs/it.uhlig.benchup.0.log"
+```
+
+Stream Deck's own application log and the plugin process output are in a separate place, `~/Library/Logs/ElgatoStreamDeck/` on macOS (`StreamDeck.log` and `it.uhlig.benchup0.log`). Those are useful when the plugin fails to start or the app itself reports an error; a failed key press is described in the plugin log.
