@@ -14,7 +14,7 @@ The deck is also deliberate about what it leaves alone. It does not create board
 
 **A table.** Select an apron and a leg, press the mortise-and-tenon key, and check the key. Tenon depth and the 5–10 mm setback are still geometry decisions made in the editor; **Nudge Y −5** handles the small correction quickly if the apron sits proud of the leg. **Half-lap** is available for frame corners, and **Grain** advanced to Z marks legs and sides so the cut list is right.
 
-**A drawer.** Build one drawer box, select the side and front and press **Dovetail**. Select the box parts and copy them up by the front height plus the gap with a configured **Copy** key. Use **Nudge Z** keys to trim an inset front gap to two or three millimetres, and a **Material** key to set the drawer's stock plus grain and tag in one step. **Grain** before copying saves repeating it on every copy.
+**A drawer.** Build one drawer box, select the side and front and press **Dovetail**. Select the box parts and copy them up by the front height plus the gap with a configured **Copy** key. Use **Nudge Z** keys to trim an inset front gap to two or three millimetres, and a **Material Slot** key on the Materials page to set the drawer's stock once that material is in use in the project. **Grain** before copying saves repeating it on every copy.
 
 **A run of slats or dividers.** Set one board, give it a **Copy** key with the pitch as its offset, press it to repeat, then **Distribute** the run if the ends should be equalised. **Check Model** catches overlaps or missing joints introduced by the repetition.
 

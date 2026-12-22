@@ -54,9 +54,10 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 		const action = ev.action;
 		const settings = ev.payload.settings ?? {};
 		this.visible.set(action.id, { action, settings });
-		await this.paint(action, settings);
 		this.ensureTimer();
-		await this.refresh();
+		const refreshTask = this.refresh();
+		await this.paint(action, settings);
+		await refreshTask;
 	}
 
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<MaterialSlotSettings>): Promise<void> {

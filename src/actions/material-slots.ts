@@ -160,7 +160,8 @@ export function reconcileMaterialSlots(
 	const previousProject = memory.project ?? "";
 	const sameProject = previousProject === projectKey;
 	const before = sameProject ? rememberedSlots(memory.slots, slotCount) : {};
-	const byId = new Map(materials.map((material) => [material.id, material]));
+	const unique = [...new Map(materials.map((material) => [material.id, material])).values()];
+	const byId = new Map(unique.map((material) => [material.id, material]));
 
 	const slots: Record<string, string> = {};
 	const used = new Set<string>();
@@ -180,7 +181,7 @@ export function reconcileMaterialSlots(
 		}
 	}
 
-	const pending = materials.filter((material) => !used.has(material.id)).sort(compareMaterials);
+	const pending = unique.filter((material) => !used.has(material.id)).sort(compareMaterials);
 	const overflow: InUseMaterial[] = [];
 	let freeIndex = 0;
 	for (const material of pending) {
