@@ -22,7 +22,7 @@
     "@rollup/plugin-terser": "^1.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
     "@tsconfig/node26": "^26.0.0",
-    "@types/node": "~24.1.0",
+    "@types/node": "~26.6.0",
     "marked": "^18.4.2",
     "rollup": "^4.71.1",
     "tslib": "^2.9.1",
