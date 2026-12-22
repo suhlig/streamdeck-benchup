@@ -14,7 +14,6 @@ const actionPages = [
 	{ slug: "undo", title: "Undo", icon: "undo" },
 	{ slug: "redo", title: "Redo", icon: "redo" },
 	{ slug: "check-model", title: "Check Model", icon: "check" },
-	{ slug: "cut-list", title: "Cut List", icon: "cut-list" },
 	{ slug: "estimate", title: "Estimate", icon: "estimate" },
 	{ slug: "bridge-status", title: "Bridge Status", icon: "status" },
 	{ slug: "add-joint", title: "Add Joint", icon: "add-joint" },

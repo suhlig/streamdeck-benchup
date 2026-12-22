@@ -34,7 +34,6 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
 - **Grain** — remembers the last used direction, starting at X in a new project; a new selection gets that direction, and pressing again with the same selection advances X → Y → Z → X.
 - **Material Slot** — assigns a stock material in use in the open BenchUp project to the selection in one undo step; the Materials page fills thirteen slot keys from the project and remembers each material's slot.
-- **Cut List** — summarizes piece count and material area on the key and logs the full result.
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
 - **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
 
@@ -50,7 +49,7 @@ Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
-| Undo | Redo | Check Model | Cut List | Grain |
+| Undo | Redo | Check Model | | Grain |
 | | | | | |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
@@ -143,4 +142,5 @@ npm run watch
 - [ADR 0008](docs/adr/0008-long-press-at-threshold.md) — opening action documentation as soon as the long-press threshold is reached instead of on release.
 - [ADR 0009](docs/adr/0009-pocket-based-joint-presets.md) — pocket-based joint presets and their parameters, defaults, and CLI dependency.
 - [ADR 0010](docs/adr/0010-materials-page.md) — project-driven Materials page with stable material slots filled from materials in use.
+- [ADR 0011](docs/adr/0011-remove-cut-list-action.md) — removing the Cut List action and its Main-page key.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

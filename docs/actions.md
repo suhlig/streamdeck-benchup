@@ -10,7 +10,7 @@ Those choices are what the Stream Deck replaces. Each key is a small, physical a
 
 The deck is also deliberate about what it leaves alone. It does not create boards from nothing, type dimensions, navigate the 3D view, or show a full cut-list table. Those tasks belong to the editor, a keyboard, or an exported report. What remains on the deck is what a key press does better than a menu: one consistent decision, one undo step, immediate feedback.
 
-**A bookcase.** Draw the carcass and one shelf. Select the shelf and press **Copy** as many times as you need shelves; each press is one copy and one undo step. Select all shelves and press **Distribute** with Z selected. The key finds the inner faces of the bottom and top boards and reports the resulting gap. Select a shelf and a side, press **Add Joint** with the shelf-groove preset, and read the key: green means the tongue-and-groove was added and the new model check is clean; amber **Flip A/B?** means the roles look reversed and **Flip Joint** corrects them in one press. Finally **Check Model** turns green before **Cut List** is consulted.
+**A bookcase.** Draw the carcass and one shelf. Select the shelf and press **Copy** as many times as you need shelves; each press is one copy and one undo step. Select all shelves and press **Distribute** with Z selected. The key finds the inner faces of the bottom and top boards and reports the resulting gap. Select a shelf and a side, press **Add Joint** with the shelf-groove preset, and read the key: green means the tongue-and-groove was added and the new model check is clean; amber **Flip A/B?** means the roles look reversed and **Flip Joint** corrects them in one press. Finally **Check Model** turns green; when a cut list is needed, BenchUp's own menu exports it.
 
 **A table.** Select an apron and a leg, press the mortise-and-tenon key, and check the key. Tenon depth and the 5–10 mm setback are still geometry decisions made in the editor; **Nudge Y −5** handles the small correction quickly if the apron sits proud of the leg. **Half-lap** is available for frame corners, and **Grain** advanced to Z marks legs and sides so the cut list is right.
 
@@ -18,7 +18,7 @@ The deck is also deliberate about what it leaves alone. It does not create board
 
 **A run of slats or dividers.** Set one board, give it a **Copy** key with the pitch as its offset, press it to repeat, then **Distribute** the run if the ends should be equalised. **Check Model** catches overlaps or missing joints introduced by the repetition.
 
-**Quoting and review.** When the model is sound, **Cut List** and **Estimate** answer the office questions: how many pieces and how much material, how many work hours. They are not design-time keys, which is why they live off the main page in a secondary folder or page when you want them immediately available.
+**Quoting and review.** When the model is sound, **Estimate** answers the build-time question on the deck: how many boards and how many work hours. Cut lists are needed rarely enough that they stay in BenchUp's own menu and export rather than taking a key. Estimate is not a design-time key, which is why it lives off the main page in a secondary folder or page when you want it immediately available.
 
 Production work follows the same order in miniature: add the joint, check it, repeat the part, space the parts, and keep the grain and material honest. The stream of small decisions is where the deck earns its place; everything else stays in the editor.
 
@@ -41,10 +41,6 @@ Redoes the last undone change. Kept as the partner of Undo on the main 5×3 page
 ## Check Model
 
 Runs `check_model` and shows the result as a badge: green **OK** with the board count, amber **WARN** with the warning count, or red **ERR** with the error count. Passing also flashes the key's OK indicator; a failing check alerts. Full issue details are available in BenchUp's model check panel. No per-action settings. The key reflects the model at the moment it was pressed, so press it after a batch of changes; refreshing it automatically after deck edits and jumping to the first issue with `select` are planned follow-ups.
-
-## Cut List
-
-Runs `get_cut_list` and shows piece count and total material area on the key, while the full breakdown is written to the plugin log. The key is a quick sanity readout, not a shop-floor cut sheet; exporting or copying a usable list is on the roadmap. No per-action settings. Keeping it on the main page is optional; many makers prefer it on a reports page.
 
 ## Estimate
 
@@ -139,7 +135,7 @@ Main page:
 
 | | | | | |
 | --- | --- | --- | --- | --- |
-| Undo | Redo | Check Model | Cut List | Grain |
+| Undo | Redo | Check Model | | Grain |
 | | | | | |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 

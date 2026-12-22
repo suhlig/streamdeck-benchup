@@ -11,7 +11,6 @@ const actionPages = [
 	"undo",
 	"redo",
 	"check-model",
-	"cut-list",
 	"estimate",
 	"bridge-status",
 	"add-joint",

@@ -3,7 +3,7 @@
 	"Name": "BenchUp",
 	"Version": "1.1.1.0",
 	"Author": "Steffen Uhlig",
-	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, cut lists, build estimates, and bridge status.",
+	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, build estimates, and bridge status.",
 	"UUID": "it.uhlig.benchup",
 	"SDKVersion": 3,
 	"CodePath": "bin/plugin.js",
@@ -80,25 +80,6 @@
 				{
 					"Image": "imgs/actions/check/key",
 					"ShowTitle": false
-				}
-			]
-		},
-		{
-			"Name": "Cut List",
-			"UUID": "it.uhlig.benchup.cut-list",
-			"Icon": "imgs/actions/cut-list/icon",
-			"Tooltip": "Summarize the cut list on the key and log the full breakdown. Long press opens the documentation.",
-			"Controllers": [
-				"Keypad"
-			],
-			"SupportedInMultiActions": true,
-			"States": [
-				{
-					"Image": "imgs/actions/cut-list/key",
-					"Title": "Cut List",
-					"TitleAlignment": "bottom",
-					"TitleColor": "#f9fafb",
-					"FontSize": 11
 				}
 			]
 		},

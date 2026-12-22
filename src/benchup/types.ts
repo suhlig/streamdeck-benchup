@@ -95,22 +95,6 @@ export type CutListMaterial = {
 	note?: string;
 };
 
-export type CutListPiece = {
-	ids?: number[];
-	length_mm?: number;
-	material?: string;
-	names?: string[];
-	quantity?: number;
-	thickness_mm?: number;
-	width_mm?: number;
-};
-
-export type CutListResult = {
-	ok?: boolean;
-	materials?: CutListMaterial[];
-	pieces?: CutListPiece[];
-	note?: string;
-};
 
 export type EstimateResult = {
 	ok?: boolean;
