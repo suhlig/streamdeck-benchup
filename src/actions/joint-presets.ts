@@ -1,4 +1,5 @@
 import type { JointKind, JointParams } from "../benchup/types.js";
+import { shortError } from "../benchup/errors.js";
 import { volumeOf, thicknessOf, type ObjectBounds } from "../benchup/selection.js";
 import { booleanValue, choiceValue, numberValue, stringValue } from "./settings.js";
 
@@ -97,6 +98,143 @@ function setNumber(target: JointParams, key: keyof JointParams, value: number | 
 	if (value !== undefined) {
 		(target as Record<string, unknown>)[key] = value;
 	}
+}
+
+export type JointFailure = {
+	main: string;
+	sub: string;
+	message?: string;
+	hint?: string;
+};
+
+const LOOSE_INSERT_KINDS: readonly JointKind[] = ["biscuit", "domino", "loose_tongue"];
+
+/** Joints whose pockets are measured from the middle of the overlap. */
+export const POCKET_JOINT_KINDS: readonly JointKind[] = ["biscuit", "domino", "groove", "loose_tongue"];
+
+export const SEAM_OVERLAP_MM = 0.1;
+const TOUCH_EPS_MM = 0.001;
+
+export function isPocketJointKind(kind: JointKind): boolean {
+	return POCKET_JOINT_KINDS.includes(kind);
+}
+
+export type TouchRelation =
+	| { kind: "overlap" }
+	| { kind: "touch"; axis: 0 | 1 | 2 }
+	| { kind: "gap" }
+	| { kind: "other" };
+
+export function touchRelation(first: ObjectBounds, second: ObjectBounds): TouchRelation {
+	const deltas = [0, 1, 2].map((axis) => Math.min(first.max[axis]!, second.max[axis]!) - Math.max(first.min[axis]!, second.min[axis]!));
+	if (deltas.every((delta) => delta > TOUCH_EPS_MM)) {
+		return { kind: "overlap" };
+	}
+	if (deltas.some((delta) => delta < -TOUCH_EPS_MM)) {
+		return { kind: "gap" };
+	}
+	const touching = deltas.flatMap((delta, axis) => (Math.abs(delta) <= TOUCH_EPS_MM ? [axis] : []));
+	const positive = deltas.filter((delta) => delta > TOUCH_EPS_MM).length;
+	if (touching.length === 1 && positive === 2) {
+		return { kind: "touch", axis: touching[0] as 0 | 1 | 2 };
+	}
+	return { kind: "other" };
+}
+
+/** The board whose end fits within the other board's face at the touching axis. */
+export function touchingCarrier(
+	first: { id: number; bounds: ObjectBounds },
+	second: { id: number; bounds: ObjectBounds },
+	axis: 0 | 1 | 2,
+): number | undefined {
+	const fits = (inner: ObjectBounds, outer: ObjectBounds) =>
+		[0, 1, 2].every((index) => index === axis || (inner.min[index]! >= outer.min[index]! - TOUCH_EPS_MM && inner.max[index]! <= outer.max[index]! + TOUCH_EPS_MM));
+	const firstFits = fits(first.bounds, second.bounds);
+	const secondFits = fits(second.bounds, first.bounds);
+	if (firstFits === secondFits) {
+		return undefined;
+	}
+	return firstFits ? first.id : second.id;
+}
+
+export type JointExtension = {
+	boardId: number;
+	sizeMm: [number, number, number];
+	anchor: "min" | "max";
+	axis: 0 | 1 | 2;
+	extendsMax: boolean;
+	planeMm: number;
+	distanceMm: number;
+};
+
+/** Extend the entering board by a tiny seam overlap into the receiver. */
+export function seamExtension(
+	carrier: { id: number; bounds: ObjectBounds },
+	receiver: { id: number; bounds: ObjectBounds },
+	axis: 0 | 1 | 2,
+	overlapMm = SEAM_OVERLAP_MM,
+): JointExtension {
+	const carrierMaxAtPlane = Math.abs(carrier.bounds.max[axis] - receiver.bounds.min[axis]) <= TOUCH_EPS_MM;
+	const carrierMinAtPlane = Math.abs(carrier.bounds.min[axis] - receiver.bounds.max[axis]) <= TOUCH_EPS_MM;
+	const carrierCenter = (carrier.bounds.min[axis] + carrier.bounds.max[axis]) / 2;
+	const receiverCenter = (receiver.bounds.min[axis] + receiver.bounds.max[axis]) / 2;
+	const extendsMax = carrierMaxAtPlane !== carrierMinAtPlane ? carrierMaxAtPlane : carrierCenter <= receiverCenter;
+	const size: [number, number, number] = [carrier.bounds.size[0], carrier.bounds.size[1], carrier.bounds.size[2]];
+	size[axis] = Number((size[axis] + overlapMm).toFixed(4));
+	return {
+		boardId: carrier.id,
+		sizeMm: size,
+		anchor: extendsMax ? "min" : "max",
+		axis,
+		extendsMax,
+		planeMm: extendsMax ? carrier.bounds.max[axis] : carrier.bounds.min[axis],
+		distanceMm: overlapMm,
+	};
+}
+
+export type ExtensionFace = {
+	id: number;
+	normal?: number[];
+	center_mm?: number[];
+	area_mm2?: number;
+};
+
+/** The carrier's outward-facing end face at the touching plane, if identifiable. */
+export function extensionFace(faces: readonly ExtensionFace[], axis: 0 | 1 | 2, extendsMax: boolean, planeMm: number): number | undefined {
+	const sign = extendsMax ? 1 : -1;
+	return faces
+		.filter((face) => {
+			const normal = face.normal;
+			const center = face.center_mm;
+			return normal !== undefined && center !== undefined && normal[axis]! * sign >= 0.9 && Math.abs(center[axis]! - planeMm) <= 0.01;
+		})
+		.sort((left, right) => (right.area_mm2 ?? 0) - (left.area_mm2 ?? 0))[0]?.id;
+}
+
+/** Turn common BenchUp joint refusals into concise text that fits on a key. */
+export function jointFailure(error: unknown, kind?: JointKind): JointFailure {
+	const message = error instanceof Error ? error.message : String(error);
+	if (/do not touch/i.test(message)) {
+		return { main: "GAP", sub: "bring faces in" };
+	}
+	if (/do not overlap/i.test(message)) {
+		if (kind !== undefined && LOOSE_INSERT_KINDS.includes(kind)) {
+			return {
+				main: "NO OVERLAP",
+				sub: "faces must meet",
+				message: "these boards do not overlap",
+				hint: "Check that the faces touch; the plugin adds the 0.1 mm seam overlap automatically.",
+			};
+		}
+		return { main: "NO OVERLAP", sub: "Move A into B" };
+	}
+	if (/no orientation of this joint fits/i.test(message)) {
+		return { main: "NO FIT", sub: "check params" };
+	}
+	if (/select exactly two/i.test(message)) {
+		return { main: "SELECT 2", sub: "two boards" };
+	}
+	return { main: "ERR", sub: shortError(error, 18) };
 }
 
 export function resolveJointSettings(settings: JointSettings = {}): ResolvedJoint {

@@ -2,10 +2,20 @@ import streamDeck, { action, type DidReceiveSettingsEvent, type KeyUpEvent, type
 
 import { BenchUpError } from "../benchup/errors.js";
 import { boundsOf, readSelectedObjects } from "../benchup/selection.js";
-import type { AddJointResult, CheckModelResult, SceneObject } from "../benchup/types.js";
+import type { AddJointResult, BatchCall, CheckModelResult, ObjectDetail, SceneObject } from "../benchup/types.js";
 import { getBenchUp } from "../settings.js";
 import { BenchUpKeyAction } from "./base.js";
-import { chooseJointRoles, resolveJointSettings, type JointSettings } from "./joint-presets.js";
+import {
+	chooseJointRoles,
+	extensionFace,
+	isPocketJointKind,
+	jointFailure,
+	resolveJointSettings,
+	seamExtension,
+	touchRelation,
+	touchingCarrier,
+	type JointSettings,
+} from "./joint-presets.js";
 import { truncate } from "./helpers.js";
 import { COLORS, paintFailure, paintKey, paintSuccess } from "./ui.js";
 
@@ -44,6 +54,7 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 		const settings = ev.payload.settings ?? {};
 		const joint = resolveJointSettings(settings);
 		try {
+			await paintKey(ev.action, { top: "Joint", main: joint.short, sub: "adding…", accent: COLORS.action });
 			const { client } = await getBenchUp();
 			const selection = await readSelectedObjects(client);
 			const selectedBoards = new Map(selection.objects.map((object) => [object.id, object]));
@@ -54,18 +65,52 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 				});
 			}
 
-			const roles = chooseJointRoles(toRoleCandidate(boards[0]!), toRoleCandidate(boards[1]!), Boolean(settings.swapRoles));
+			const first = toRoleCandidate(boards[0]!);
+			const second = toRoleCandidate(boards[1]!);
+			const swap = Boolean(settings.swapRoles);
+			let roles = chooseJointRoles(first, second, swap);
+			let extension: ReturnType<typeof seamExtension> | undefined;
+			if (isPocketJointKind(joint.kind)) {
+				const relation = touchRelation(first.bounds, second.bounds);
+				if (relation.kind === "gap") {
+					throw new BenchUpError("These boards do not touch.", {
+						hint: "Bring their meeting faces together; the plugin adds the 0.1 mm seam overlap automatically.",
+					});
+				}
+				if (relation.kind === "touch") {
+					const stem = touchingCarrier(first, second, relation.axis);
+					if (stem !== undefined) {
+						const carrier = stem === first.id ? first : second;
+						const receiver = stem === first.id ? second : first;
+						roles = swap ? { a: receiver.id, b: carrier.id } : { a: carrier.id, b: receiver.id };
+					}
+					const carrier = roles.a === first.id ? first : second;
+					const receiver = roles.a === first.id ? second : first;
+					extension = seamExtension(carrier, receiver, relation.axis);
+				}
+			}
 			const args: Record<string, unknown> = { a: roles.a, b: roles.b, kind: joint.kind };
 			if (Object.keys(joint.params).length > 0) {
 				args.params = joint.params;
 			}
 
-			const done = await client.batch([
-				{ tool: "add_joint", arguments: args },
-				{ tool: "check_model", arguments: { only_new: true } },
-			]);
-			const jointResult = (done.results?.[0] ?? {}) as AddJointResult;
-			const check = (done.results?.[1] ?? {}) as CheckModelResult;
+			const calls: BatchCall[] = [];
+			if (extension !== undefined) {
+				const detail = await client.callTool<ObjectDetail>("get_object", { id: extension.boardId });
+				const faceId = extensionFace(detail.faces ?? [], extension.axis, extension.extendsMax, extension.planeMm);
+				if (faceId === undefined) {
+					throw new BenchUpError("Could not find the board's end face to extend.", {
+						hint: "Use a plain rectangular board, or extend the touching end manually before adding the joint.",
+					});
+				}
+				calls.push({ tool: "push_pull", arguments: { face_id: faceId, distance_mm: extension.distanceMm } });
+			}
+			calls.push({ tool: "add_joint", arguments: args });
+			calls.push({ tool: "check_model", arguments: { only_new: true } });
+			const done = await client.batch(calls);
+			const offset = extension === undefined ? 0 : 1;
+			const jointResult = (done.results?.[offset] ?? {}) as AddJointResult;
+			const check = (done.results?.[offset + 1] ?? {}) as CheckModelResult;
 			const issues = check.issues ?? [];
 			const reversed = issues.some((issue) => issue.kind === "joint_roles_reversed");
 
@@ -96,9 +141,13 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 				sub: jointResult.joint_id !== undefined ? `joint ${jointResult.joint_id}` : "done",
 				accent: COLORS.ok,
 			});
-			streamDeck.logger.info(`BenchUp add joint ${joint.kind}: a=${roles.a} b=${roles.b} joint=${jointResult.joint_id ?? "?"}`);
+			streamDeck.logger.info(
+				`BenchUp add joint ${joint.kind}: a=${roles.a} b=${roles.b} joint=${jointResult.joint_id ?? "?"}${extension === undefined ? "" : " (seam +0.1 mm)"}`,
+			);
 		} catch (error) {
-			await paintFailure(ev.action, "Joint", error);
+			const failure = jointFailure(error, joint.kind);
+			const reported = failure.hint !== undefined ? new BenchUpError(failure.message ?? "these boards do not overlap", { hint: failure.hint }) : error;
+			await paintFailure(ev.action, "Joint", reported, failure.main, failure.sub);
 		}
 	}
 }

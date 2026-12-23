@@ -67,7 +67,7 @@ Groove cuts only the receiving board B and leaves A flat; Groove and loose tongu
 
 Role heuristic: the thinner board is assumed to be A, the one that enters the other (shelf into side, apron into leg, back into side, drawer side into front). Equal thickness falls back to the smaller-volume board. If the new-check result contains `joint_roles_reversed`, the key shows **Flip A/B?** in amber and alerts; press the **Flip Joint** key rather than undoing and re-adding.
 
-The boards must overlap where they meet because the overlap is the joint depth, and they must be at the same group level. Selecting a joint, a dimension, or more than two boards produces an alert and a hint on the key.
+The boards must overlap where they meet and be at the same group level. For traditional joints the overlap is the joint depth. For pocket-based presets (Lamello / biscuit, Domino / loose tenon, Groove, Groove and loose tongue), select the boards face to face and let the key prepare the seam: when they touch without overlapping, the action pushes out the entering board's touching end face by 0.1 mm in the same batch as `add_joint`, because BenchUp measures `pocket_depth_mm` from the middle of a shared overlap. If the boards are separated by a gap, the key alerts instead of bridging it. Selecting a joint, a dimension, or more than two boards produces an alert and a hint on the key.
 
 ## Flip Joint
 

@@ -27,12 +27,18 @@ export async function paintSuccess(action: KeyLike, badge: BadgeSpec): Promise<v
 	await action.showOk().catch(() => undefined);
 }
 
-export async function paintFailure(action: KeyLike, top: string, error: unknown, main = "ERR"): Promise<void> {
+export async function paintFailure(
+	action: KeyLike,
+	top: string,
+	error: unknown,
+	main = "ERR",
+	sub = shortError(error, 22),
+): Promise<void> {
 	streamDeck.logger.error(`BenchUp ${top.toLowerCase()}: ${describeError(error)}`);
 	await paintKey(action, {
 		top,
 		main,
-		sub: shortError(error, 22),
+		sub,
 		accent: COLORS.error,
 	});
 	await action.showAlert().catch(() => undefined);

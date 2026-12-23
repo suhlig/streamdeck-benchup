@@ -169,6 +169,19 @@ export type AddJointResult = {
 	objects?: SceneObject[];
 };
 
+export type ObjectFace = {
+	id: number;
+	normal?: number[];
+	facing?: string;
+	center_mm?: number[];
+	area_mm2?: number;
+};
+
+export type ObjectDetail = {
+	ok?: boolean;
+	faces?: ObjectFace[];
+};
+
 export type FlipJointResult = {
 	ok?: boolean;
 	modified?: number[];

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseJointRoles, resolveJointSettings } from "../src/actions/joint-presets.js";
+import {
+	chooseJointRoles,
+	extensionFace,
+	jointFailure,
+	resolveJointSettings,
+	seamExtension,
+	touchRelation,
+	touchingCarrier,
+} from "../src/actions/joint-presets.js";
 import type { ObjectBounds } from "../src/benchup/selection.js";
 
 function box(size: [number, number, number]): ObjectBounds {
@@ -115,5 +123,75 @@ describe("chooseJointRoles", () => {
 		const shelf = { id: 2, bounds: box([382, 18, 300]) };
 		const side = { id: 1, bounds: box([400, 18, 1800]) };
 		expect(chooseJointRoles(shelf, side, true)).toEqual({ a: 1, b: 2 });
+	});
+});
+
+describe("jointFailure", () => {
+	it("turns a zero-overlap refusal into an actionable key badge", () => {
+		expect(jointFailure(new Error("these boards do not overlap"))).toEqual({ main: "NO OVERLAP", sub: "Move A into B" });
+	});
+
+	it("asks for a minimal nudge for loose-insert joints instead of a deep overlap", () => {
+		for (const kind of ["biscuit", "domino", "loose_tongue"] as const) {
+			const failure = jointFailure(new Error("these boards do not overlap"), kind);
+			expect(failure.main).toBe("NO OVERLAP");
+			expect(failure.sub).toBe("faces must meet");
+			expect(failure.hint).toContain("0.1 mm");
+		}
+		expect(jointFailure(new Error("these boards do not overlap"), "groove")).toEqual({ main: "NO OVERLAP", sub: "Move A into B" });
+	});
+
+	it("reports a gap separately", () => {
+		expect(jointFailure(new Error("These boards do not touch."))).toEqual({ main: "GAP", sub: "bring faces in" });
+	});
+
+	it("summarizes orientation refusals and selection mistakes", () => {
+		expect(jointFailure(new Error("no orientation of this joint fits these boards"))).toEqual({ main: "NO FIT", sub: "check params" });
+		expect(jointFailure(new Error("Select exactly two boards."))).toEqual({ main: "SELECT 2", sub: "two boards" });
+	});
+
+	it("falls back to a short error message", () => {
+		expect(jointFailure(new Error("something unexpected went wrong here"))).toEqual({ main: "ERR", sub: "something unexpec…" });
+	});
+});
+
+describe("touching boards for seam-based joints", () => {
+	const post = { min: [160, -9, 0] as [number, number, number], max: [200, 9, 320] as [number, number, number], size: [40, 18, 320] as [number, number, number] };
+	const rail = { min: [-160, -9, 90] as [number, number, number], max: [160, 9, 130] as [number, number, number], size: [320, 18, 40] as [number, number, number] };
+
+	it("detects a face-to-face touch and the entering board", () => {
+		expect(touchRelation(rail, post)).toEqual({ kind: "touch", axis: 0 });
+		expect(touchingCarrier({ id: 185, bounds: rail }, { id: 132, bounds: post }, 0)).toBe(185);
+		expect(touchingCarrier({ id: 132, bounds: post }, { id: 185, bounds: rail }, 0)).toBe(185);
+	});
+
+	it("extends the entering board by 0.1 mm into the receiver", () => {
+		const extension = seamExtension({ id: 185, bounds: rail }, { id: 132, bounds: post }, 0);
+		expect(extension).toMatchObject({
+			boardId: 185,
+			sizeMm: [320.1, 18, 40],
+			anchor: "min",
+			axis: 0,
+			extendsMax: true,
+			planeMm: 160,
+			distanceMm: 0.1,
+		});
+		const faceId = extensionFace(
+			[
+				{ id: 127, normal: [-1, 0, 0], center_mm: [-160, 0, 110], area_mm2: 720 },
+				{ id: 129, normal: [1, 0, 0], center_mm: [160, 0, 110], area_mm2: 720 },
+			],
+			extension.axis,
+			extension.extendsMax,
+			extension.planeMm,
+		);
+		expect(faceId).toBe(129);
+	});
+
+	it("does not extend boards that already overlap or have a gap", () => {
+		const overlapping = { ...rail, max: [170, 9, 130] as [number, number, number], size: [330, 18, 40] as [number, number, number] };
+		expect(touchRelation(overlapping, post)).toEqual({ kind: "overlap" });
+		const gapped = { ...rail, max: [150, 9, 130] as [number, number, number], size: [310, 18, 40] as [number, number, number] };
+		expect(touchRelation(gapped, post)).toEqual({ kind: "gap" });
 	});
 });
