@@ -8,7 +8,7 @@
 
 BenchUp's core and app support ten joint kinds, shown as ten cards in Wood Joinery: mortise & tenon, half-lap, tongue and groove, rabbet, dovetail, finger, Lamello / biscuit, Domino / loose tenon, groove, and groove and loose tongue. The plugin's Add Joint action offered only the six traditional kinds (shelf groove, mortise & tenon, dovetail, finger, half-lap, rabbet, plus custom), so four joints from the app could not be configured on the deck.
 
-The four missing kinds are pocket-based in BenchUp core: `biscuit`, `domino`, `groove`, and `loose_tongue`. They use pocket dimensions (`pocket_width`, `pocket_thickness`, `pocket_depth`, `pocket_count` in the document) instead of the width ratio, height ratio, finger, and dovetail fields. BenchUp's CLI tool schema in 0.7.6 still rejects those four kinds and has no pocket parameters (upstream issue #37), although the core and app already cut and display them.
+The four missing kinds are pocket-based in BenchUp core: `biscuit`, `domino`, `groove`, and `loose_tongue`. They use pocket dimensions (`pocket_width`, `pocket_thickness`, `pocket_depth`, `pocket_count` in the document) instead of the width ratio, height ratio, finger, and dovetail fields. BenchUp's CLI tool schema in 0.7.6 rejected those four kinds and had no pocket parameters (upstream issue #37); BenchUp 0.8.1 resolves that by exposing the kinds and pocket parameters in `add_joint`.
 
 ## Decision
 
@@ -23,7 +23,7 @@ The plugin sends pocket overrides as `pocket_width_mm`, `pocket_thickness_mm`, `
 
 The bundled profile's joinery page gains four keys on its second row for Lamello / biscuit, Domino / loose tenon, Groove, and Groove and loose tongue. Half-lap, Rabbet, and Custom stay available in the Add Joint settings and can be placed on the page when wanted.
 
-The plugin validates and sends these settings without a local kind check, matching the other presets. Until BenchUp's CLI accepts the four kinds and pocket fields, pressing one of these keys reports BenchUp's invalid-kind error on the key and in the plugin log; the UI, presets, and profile are ready for the CLI change.
+The plugin validates and sends these settings without a local kind check, matching the other presets. On BenchUp 0.8.1 and newer, pressing one of these keys applies the joint through `add_joint`; on older CLIs it reports BenchUp's invalid-kind error on the key and in the plugin log.
 
 ## Consequences
 
@@ -35,7 +35,7 @@ The plugin validates and sends these settings without a local kind check, matchi
 
 ### Negative and tradeoffs
 
-- The four pocket-based presets cannot be applied through BenchUp 0.7.6's `add_joint` until upstream issue #37 exposes the kinds and pocket parameters.
+- The four pocket-based presets require BenchUp 0.8.1 or newer; older CLIs reject them (resolved by upstream issue #37).
 - The wire parameter names for pocket sizes are the plugin's millimetre-suffixed convention; they must match the names BenchUp adds to `benchup-tools`.
 - The joinery page now has two rows of preset keys before the back key; the remaining Half-lap and Rabbet presets need manual placement if a maker wants all ten on the deck.
 

@@ -10,7 +10,7 @@ This is the regular installation path for using the plugin and the bundled layou
 2. With the Stream Deck app running, open or double-click `it.uhlig.benchup.streamDeckPlugin` and confirm the install or update. Stream Deck adds or updates the BenchUp plugin; restart Stream Deck if the app asks you to.
 3. Open or double-click `BenchUp.streamDeckProfile`, or use **Profiles → Import** in the Stream Deck app. Choose your Stream Deck device if prompted. This adds the three-page BenchUp profile with the Main, Joinery, and Materials pages.
 4. Click any BenchUp key in the Stream Deck app and expand **Connection & plugin settings** at the bottom of the property inspector. Leave the connection on **Live** for the project open in BenchUp, or choose **File** and enter your `.bup` project path.
-5. For Live mode, open your project in BenchUp and turn on **Settings → Agent connection → Allow agent connection**. The plugin reads BenchUp's local pairing token automatically; paste the pairing token into **Agent pairing token** if it cannot find it. For File mode, make sure BenchUp 0.7.1 or newer is installed so it reloads the saved project file.
+5. For Live mode, open your project in BenchUp and turn on **Settings → Agent connection → Allow agent connection**. The plugin reads BenchUp's local pairing token automatically; paste the pairing token into **Agent pairing token** if it cannot find it. For File mode, make sure BenchUp 0.8.1 or newer is installed so it reloads the saved project file and supports the pocket-based joint presets.
 6. If `benchup` is not on `PATH` or in one of the plugin's standard locations, enter its absolute path in **BenchUp binary**. Press **Check Model** or **Bridge Status** to verify the connection: Check Model turns green, amber, or red, and Bridge Status shows Live or File with the project name.
 
 To update later, download the newer release and open the new `it.uhlig.benchup.streamDeckPlugin`; import the profile again only if you want the updated layout. The profile stores the per-key presets, while connection settings stay global and are not part of the profile. Long-press any BenchUp key on the deck to open its documentation.
@@ -75,6 +75,7 @@ The lower-right **Joinery** key on the main page uses Stream Deck's built-in **N
 
 - Stream Deck 7.1 or newer with Node.js 24 support.
 - Node.js 24 or newer for building the plugin (tested with Node 26).
+- **BenchUp 0.8.1 or newer** for the full action set, including the pocket-based joint presets; BenchUp 0.7.1+ is sufficient only for the narrower File mode reload behavior.
 - The `benchup` CLI installed and on `PATH`, or configure its absolute path in the plugin settings.
 - For live mode: BenchUp open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token available.
 
@@ -82,7 +83,7 @@ The lower-right **Joinery** key on the main page uses Stream Deck's built-in **N
 
 Select any BenchUp action and open its property inspector. Per-action settings appear for the selected action; global connection settings are in the **Connection & plugin settings** panel.
 
-- **Connection mode** — `Live` edits the project open in BenchUp through the local bridge; `File` edits the configured `.bup` file and relies on BenchUp 0.7.1+ to reload it.
+- **Connection mode** — `Live` edits the project open in BenchUp through the local bridge; `File` edits the configured `.bup` file and relies on BenchUp 0.8.1+ to reload it.
 - **BenchUp binary** — optional absolute path; when empty, the plugin checks `~/.cargo/bin/benchup`, `/usr/local/bin/benchup`, `/opt/homebrew/bin/benchup`, then `benchup` on `PATH`.
 - **Project file** — used in file mode.
 - **Agent pairing token** — used in live mode and passed to BenchUp through `BENCHUP_AGENT_TOKEN`, never as a command-line argument. When empty, the plugin reads BenchUp's local `agent-link.token` file (on macOS `~/Library/Application Support/BenchUp.BenchUp/agent-link.token`).

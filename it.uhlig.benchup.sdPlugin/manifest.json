@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "BenchUp",
-	"Version": "1.1.1.0",
+	"Version": "1.2.0.0",
 	"Author": "Steffen Uhlig",
 	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, build estimates, and bridge status.",
 	"UUID": "it.uhlig.benchup",
