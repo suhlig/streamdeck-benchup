@@ -494,7 +494,6 @@
 				let socket;
 				let propertyInspectorUuid;
 				let actionUuid = "";
-				let actionContext;
 				let globalSaveTimer;
 				let actionSaveTimer;
 				let lastGlobalSettings = {};
@@ -642,10 +641,10 @@
 				}
 
 				function sendPluginCommand(command) {
-					if (!socket || socket.readyState !== WebSocket.OPEN || !actionUuid || !actionContext) {
+					if (!socket || socket.readyState !== WebSocket.OPEN || !actionUuid || !propertyInspectorUuid) {
 						return false;
 					}
-					send({ event: "sendToPlugin", action: actionUuid, context: actionContext, payload: { command } });
+					send({ event: "sendToPlugin", action: actionUuid, context: propertyInspectorUuid, payload: { command } });
 					return true;
 				}
 
@@ -653,7 +652,7 @@
 					if (!socket || socket.readyState !== WebSocket.OPEN) {
 						return;
 					}
-					if (!actionUuid || !actionContext) {
+					if (!actionUuid || !propertyInspectorUuid) {
 						logPath.textContent = "Select a BenchUp key to read its plugin log.";
 						logTail.textContent = "";
 						return;
@@ -720,7 +719,7 @@
 				}
 
 				function saveActionSettings(immediate = false) {
-					if (!actionUuid || !actionContext) {
+					if (!actionUuid || !propertyInspectorUuid) {
 						return;
 					}
 					clearTimeout(actionSaveTimer);
@@ -728,7 +727,7 @@
 						send({
 							event: "setSettings",
 							action: actionUuid,
-							context: actionContext,
+							context: propertyInspectorUuid,
 							payload: readActionSettings(),
 						});
 					};
@@ -791,10 +790,8 @@
 					try {
 						const parsed = actionInfo ? JSON.parse(actionInfo) : undefined;
 						actionUuid = parsed && typeof parsed.action === "string" ? parsed.action : "";
-						actionContext = parsed && typeof parsed.context === "string" ? parsed.context : undefined;
 					} catch {
 						actionUuid = "";
-						actionContext = undefined;
 					}
 					syncSections();
 
@@ -810,8 +807,8 @@
 							globalRequest.action = actionUuid;
 						}
 						send(globalRequest);
-						if (actionUuid && actionContext) {
-							send({ event: "getSettings", action: actionUuid, context: actionContext });
+						if (actionUuid && propertyInspectorUuid) {
+							send({ event: "getSettings", action: actionUuid, context: propertyInspectorUuid });
 						}
 						if (logPanel && logPanel.open) {
 							requestLogTail();
