@@ -43,7 +43,7 @@ export const JOINT_KINDS: readonly JointKind[] = [
 ];
 
 export const JOINT_PRESETS: readonly JointPreset[] = [
-	{ id: "shelf-groove", label: "Shelf groove", short: "GROOVE", kind: "tongue_groove" },
+	{ id: "shelf-groove", label: "Shelf groove", short: "T&G", kind: "tongue_groove" },
 	{ id: "mortise-tenon", label: "Mortise & tenon", short: "TENON", kind: "mortise_tenon", params: { width_ratio: 0.33, height_ratio: 0.75 } },
 	{ id: "dovetail", label: "Dovetail", short: "DOVETAIL", kind: "dovetail", params: { dovetails: 4, width_ratio: 0.5, taper_degrees: 8 } },
 	{ id: "finger", label: "Finger joint", short: "FINGER", kind: "finger", params: { fingers: 4 } },
@@ -70,7 +70,7 @@ export const JOINT_PRESETS: readonly JointPreset[] = [
 export const CUSTOM_PRESET: JointPreset = { id: "custom", label: "Custom", short: "JOINT", kind: "tongue_groove" };
 
 const SHORT_BY_KIND: Record<JointKind, string> = {
-	tongue_groove: "GROOVE",
+	tongue_groove: "T&G",
 	mortise_tenon: "TENON",
 	dovetail: "DOVETAIL",
 	finger: "FINGER",

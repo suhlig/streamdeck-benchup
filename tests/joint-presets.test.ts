@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
 	chooseJointRoles,
 	extensionFace,
+	JOINT_PRESETS,
 	jointFailure,
 	resolveJointSettings,
 	seamExtension,
@@ -19,8 +20,13 @@ describe("resolveJointSettings", () => {
 	it("uses the default shelf groove preset", () => {
 		const joint = resolveJointSettings({});
 		expect(joint.kind).toBe("tongue_groove");
-		expect(joint.short).toBe("GROOVE");
+		expect(joint.short).toBe("T&G");
 		expect(joint.params).toEqual({});
+	});
+
+	it("gives every joint preset a distinct short label", () => {
+		const shorts = JOINT_PRESETS.map((preset) => preset.short);
+		expect(new Set(shorts).size).toBe(shorts.length);
 	});
 
 	it("applies recipe defaults for mortise and tenon", () => {
