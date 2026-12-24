@@ -13,6 +13,7 @@ import { RedoAction } from "./actions/redo.js";
 import { BridgeStatusAction } from "./actions/status.js";
 import { UndoAction } from "./actions/undo.js";
 import { ViewportAction } from "./actions/viewport.js";
+import { lastErrorPayload, parseLastErrorCommand } from "./last-error.js";
 import { handleLogCommand, parseLogCommand, pluginLogDirectory } from "./logging.js";
 
 streamDeck.logger.setLevel("info");
@@ -33,6 +34,10 @@ streamDeck.actions.registerAction(new ViewportAction());
 streamDeck.actions.registerAction(new MaterialSlotAction());
 
 streamDeck.ui.onSendToPlugin((ev) => {
+	if (parseLastErrorCommand(ev.payload)) {
+		void streamDeck.ui.sendToPropertyInspector(lastErrorPayload()).catch(() => undefined);
+		return;
+	}
 	const command = parseLogCommand(ev.payload);
 	if (!command) {
 		return;

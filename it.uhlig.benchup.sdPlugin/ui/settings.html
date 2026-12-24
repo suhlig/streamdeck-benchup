@@ -128,6 +128,50 @@
 				color: var(--text);
 			}
 
+			.error-panel {
+				margin-bottom: 12px;
+				padding: 10px;
+				border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--border));
+				border-radius: 8px;
+				background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+			}
+
+			.error-head {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 8px;
+				margin-bottom: 4px;
+			}
+
+			.error-head strong {
+				color: var(--danger);
+			}
+
+			.error-time {
+				color: var(--muted);
+				font-size: 11px;
+				white-space: nowrap;
+			}
+
+			.error-context {
+				margin-bottom: 4px;
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.error-message {
+				font-weight: 600;
+				overflow-wrap: anywhere;
+			}
+
+			.error-hint {
+				margin-top: 4px;
+				color: var(--muted);
+				font-size: 12px;
+				overflow-wrap: anywhere;
+			}
+
 			details.panel {
 				margin-top: 12px;
 				border: 1px solid var(--border);
@@ -161,8 +205,6 @@
 
 			details.log-panel {
 				margin-top: 12px;
-				border-top: 1px solid var(--border);
-				padding-top: 10px;
 			}
 
 			details.log-panel > summary {
@@ -232,6 +274,20 @@
 	<body>
 		<h1>BenchUp</h1>
 		<p class="subtitle">Long press any key to open its documentation.</p>
+
+		<section id="error-panel" class="error-panel" hidden aria-live="polite">
+			<div class="error-head">
+				<strong>Last error</strong>
+				<span id="error-time" class="error-time"></span>
+			</div>
+			<div id="error-context" class="error-context"></div>
+			<div id="error-message" class="error-message"></div>
+			<div id="error-hint" class="error-hint" hidden></div>
+			<div class="log-buttons">
+				<button type="button" id="error-show-log">Show log</button>
+				<button type="button" id="error-open-log">Open log file</button>
+			</div>
+		</section>
 
 		<div id="action-sections">
 			<section data-action-section="it.uhlig.benchup.add-joint" hidden>
@@ -441,6 +497,17 @@
 			</section>
 		</div>
 
+		<details id="log-panel" class="panel log-panel">
+			<summary>Latest plugin log</summary>
+			<div id="log-path" class="log-path">Open this section to load the latest plugin log.</div>
+			<div class="log-buttons">
+				<button type="button" id="log-refresh">Refresh</button>
+				<button type="button" id="log-open">Open log file</button>
+				<button type="button" id="log-reveal">Reveal folder</button>
+			</div>
+			<pre id="log-tail" class="log-tail" aria-live="polite"></pre>
+		</details>
+
 		<details id="global-panel" class="panel">
 			<summary>Connection &amp; plugin settings</summary>
 			<div class="field">
@@ -479,16 +546,6 @@
 			<div class="note">
 				<strong>Live mode requirements:</strong> open BenchUp, turn on <strong>Settings → Agent connection → Allow agent connection</strong>, and paste the pairing token above. The token is kept in Stream Deck global settings and passed to BenchUp only through the environment.
 			</div>
-			<details id="log-panel" class="log-panel" open>
-				<summary>Latest plugin log</summary>
-				<div id="log-path" class="log-path">Open this section to load the latest plugin log.</div>
-				<div class="log-buttons">
-					<button type="button" id="log-refresh">Refresh</button>
-					<button type="button" id="log-open">Open log file</button>
-					<button type="button" id="log-reveal">Reveal folder</button>
-				</div>
-				<pre id="log-tail" class="log-tail" aria-live="polite"></pre>
-			</details>
 		</details>
 
 		<div id="connection" class="connection" role="status"></div>
@@ -505,6 +562,13 @@
 				const logRefresh = document.getElementById("log-refresh");
 				const logOpen = document.getElementById("log-open");
 				const logReveal = document.getElementById("log-reveal");
+				const errorPanel = document.getElementById("error-panel");
+				const errorTime = document.getElementById("error-time");
+				const errorContext = document.getElementById("error-context");
+				const errorMessage = document.getElementById("error-message");
+				const errorHint = document.getElementById("error-hint");
+				const errorShowLog = document.getElementById("error-show-log");
+				const errorOpenLog = document.getElementById("error-open-log");
 				let socket;
 				let propertyInspectorUuid;
 				let actionUuid = "";
@@ -675,6 +739,44 @@
 					sendPluginCommand("logTail");
 				}
 
+				function requestLastError() {
+					if (!socket || socket.readyState !== WebSocket.OPEN) {
+						return;
+					}
+					if (!actionUuid || !propertyInspectorUuid) {
+						return;
+					}
+					sendPluginCommand("lastError");
+				}
+
+				function renderLastError(payload) {
+					if (!payload || payload.command !== "lastError") {
+						return;
+					}
+					if (!errorPanel) {
+						return;
+					}
+					const error = payload.ok ? payload.error : undefined;
+					if (!error) {
+						errorPanel.hidden = true;
+						return;
+					}
+					errorPanel.hidden = false;
+					if (errorContext) {
+						errorContext.textContent = error.context ? `${error.context} failed` : "Action failed";
+					}
+					if (errorTime) {
+						errorTime.textContent = formatLogTime(error.at);
+					}
+					if (errorMessage) {
+						errorMessage.textContent = error.message || "Unknown error";
+					}
+					if (errorHint) {
+						errorHint.textContent = error.hint || "";
+						errorHint.hidden = !error.hint;
+					}
+				}
+
 				function formatLogTime(iso) {
 					if (!iso) {
 						return "";
@@ -782,7 +884,26 @@
 					});
 				}
 				if (logRefresh) {
-					logRefresh.addEventListener("click", requestLogTail);
+					logRefresh.addEventListener("click", () => {
+						requestLogTail();
+						requestLastError();
+					});
+				}
+				if (errorShowLog) {
+					errorShowLog.addEventListener("click", () => {
+						if (logPanel) {
+							logPanel.open = true;
+							logPanel.scrollIntoView({ block: "nearest" });
+							requestLogTail();
+						}
+					});
+				}
+				if (errorOpenLog) {
+					errorOpenLog.addEventListener("click", () => {
+						if (!sendPluginCommand("openLog")) {
+							logPath.textContent = "Select a BenchUp key to open its plugin log.";
+						}
+					});
 				}
 				if (logOpen) {
 					logOpen.addEventListener("click", () => {
@@ -824,6 +945,7 @@
 						if (actionUuid && propertyInspectorUuid) {
 							send({ event: "getSettings", action: actionUuid, context: propertyInspectorUuid });
 						}
+						requestLastError();
 						if (logPanel && logPanel.open) {
 							requestLogTail();
 						}
@@ -842,7 +964,9 @@
 							applyActionSettings(event.payload && event.payload.settings);
 						}
 						if (event.event === "sendToPropertyInspector") {
-							if (event.payload && event.payload.command === "logTail") {
+							if (event.payload && event.payload.command === "lastError") {
+								renderLastError(event.payload);
+							} else if (event.payload && event.payload.command === "logTail") {
 								renderLogTail(event.payload);
 							} else {
 								renderLogAction(event.payload);

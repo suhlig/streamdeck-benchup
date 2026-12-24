@@ -93,7 +93,7 @@ Select any BenchUp action and open its property inspector. Per-action settings a
 
 ## Troubleshooting
 
-Every failed key press writes the full error and hint to the plugin log. Select any BenchUp action in the Stream Deck app and open **Connection & plugin settings → Latest plugin log** to read the most recent 40 lines, refresh them, open the log file in your default text editor, or reveal its folder.
+Every failed key press writes the full error and hint to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. The **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
 
 The plugin log files are also on disk, in the `logs` folder inside the installed plugin:
 
@@ -163,5 +163,6 @@ npm run watch
 - [ADR 0010](docs/adr/0010-materials-page.md) — project-driven Materials page with stable material slots filled from materials in use.
 - [ADR 0011](docs/adr/0011-remove-cut-list-action.md) — removing the Cut List action and its Main-page key.
 - [ADR 0012](docs/adr/0012-property-inspector-plugin-log.md) — reading the latest plugin log in the property inspector and documenting the log locations.
+- [ADR 0014](docs/adr/0014-last-error-in-property-inspector.md) — showing a structured last error card and moving the log panel out of connection settings.
 - [ADR 0013](docs/adr/0013-viewport-framing-keys.md) — live viewport framing keys (Fit model, Fit selection, Center on origin) and their Main-page layout.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

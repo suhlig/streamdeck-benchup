@@ -10,14 +10,24 @@ export class BenchUpError extends Error {
 	}
 }
 
-export function describeError(error: unknown): string {
+export type ErrorDetails = {
+	message: string;
+	hint?: string;
+};
+
+export function errorDetails(error: unknown): ErrorDetails {
 	if (error instanceof BenchUpError) {
-		return error.hint ? `${error.message} (${error.hint})` : error.message;
+		return error.hint ? { message: error.message, hint: error.hint } : { message: error.message };
 	}
 	if (error instanceof Error) {
-		return error.message;
+		return { message: error.message };
 	}
-	return String(error);
+	return { message: String(error) };
+}
+
+export function describeError(error: unknown): string {
+	const details = errorDetails(error);
+	return details.hint ? `${details.message} (${details.hint})` : details.message;
 }
 
 export function shortError(error: unknown, maxLength = 32): string {

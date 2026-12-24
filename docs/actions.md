@@ -26,7 +26,7 @@ Production work follows the same order in miniature: add the joint, check it, re
 
 Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for 500 ms) opens the documentation for that action in your default browser instead of running it; the documentation opens as soon as the hold threshold is reached, without waiting for release, and releasing the key afterwards does nothing. The docs base URL defaults to `https://suhlig.github.io/streamdeck-benchup/actions/`, so each action opens its own page (for example `actions/add-joint.html`); it can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` single-page file where an `#anchor` is appended instead. Short actions still run on key release so a long press can be distinguished without running both behaviours.
 
-A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. Read the latest lines under **Connection & plugin settings → Latest plugin log** in the property inspector, and see Troubleshooting below for the log paths. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
+A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. Select the failed key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, and the **Latest plugin log** panel below the action settings shows the latest lines. See Troubleshooting below for the log paths. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
 
 Selection-aware keys read the current selection from BenchUp. Make the selection in the editor before pressing the key.
 
@@ -171,7 +171,7 @@ The Grain key in the profile starts on X and remembers the last used direction; 
 
 ## Troubleshooting
 
-When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select any BenchUp action in the Stream Deck app, open **Connection & plugin settings**, and use the **Latest plugin log** section to read the most recent 40 lines, refresh them, open the log file in your default text editor, or reveal its folder.
+When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. The **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
 
 The plugin log lives in the `logs` folder inside the installed plugin:
 

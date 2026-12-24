@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-22
+- Superseded in part by: [ADR 0014](0014-last-error-in-property-inspector.md) (Latest plugin log moved out of Connection & plugin settings and paired with a Last error card)
 
 ## Context
 

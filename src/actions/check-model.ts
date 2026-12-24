@@ -2,6 +2,7 @@ import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elga
 
 import type { CheckModelResult } from "../benchup/types.js";
 import { describeError, shortError } from "../benchup/errors.js";
+import { lastErrorPayload, recordLastError } from "../last-error.js";
 import { badgeImage } from "../render/badge.js";
 import { getBenchUp } from "../settings.js";
 import { BenchUpKeyAction } from "./base.js";
@@ -51,7 +52,9 @@ export class CheckModelAction extends BenchUpKeyAction {
 			}
 			streamDeck.logger.info(`BenchUp check_model: passed=${result.passed ?? false} errors=${errors} warnings=${warnings} boards=${boards}`);
 		} catch (error) {
+			recordLastError("Check Model", error);
 			streamDeck.logger.error(`BenchUp check_model failed: ${describeError(error)}`);
+			void streamDeck.ui.sendToPropertyInspector(lastErrorPayload()).catch(() => undefined);
 			await ev.action
 				.setImage(
 					badgeImage({
