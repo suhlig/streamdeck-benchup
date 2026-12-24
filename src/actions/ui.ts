@@ -1,7 +1,5 @@
-import streamDeck from "@elgato/streamdeck";
-
-import { describeError, shortError } from "../benchup/errors.js";
-import { lastErrorPayload, recordLastError } from "../last-error.js";
+import { shortError } from "../benchup/errors.js";
+import { reportPluginError } from "../plugin-errors.js";
 import { badgeImage, type BadgeSpec } from "../render/badge.js";
 
 export type KeyLike = {
@@ -35,9 +33,7 @@ export async function paintFailure(
 	main = "ERR",
 	sub = shortError(error, 22),
 ): Promise<void> {
-	recordLastError(top, error);
-	streamDeck.logger.error(`BenchUp ${top.toLowerCase()}: ${describeError(error)}`);
-	void streamDeck.ui.sendToPropertyInspector(lastErrorPayload()).catch(() => undefined);
+	reportPluginError(top, error);
 	await paintKey(action, {
 		top,
 		main,

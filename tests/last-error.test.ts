@@ -2,16 +2,20 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { BenchUpError } from "../src/benchup/errors.js";
 import {
-	clearLastError,
+	clearErrors,
+	getErrors,
 	getLastError,
 	lastErrorPayload,
+	MAX_RECENT_ERRORS,
 	parseLastErrorCommand,
 	recordLastError,
+	recordLogError,
+	subscribeErrors,
 } from "../src/last-error.js";
 
-describe("last error", () => {
+describe("last error and history", () => {
 	beforeEach(() => {
-		clearLastError();
+		clearErrors();
 	});
 
 	it("records the message, hint, context, and timestamp", () => {
@@ -47,9 +51,41 @@ describe("last error", () => {
 		expect(getLastError()?.message).toBe("Something went wrong");
 	});
 
-	it("reports no error when cleared", () => {
+	it("keeps recent errors in order and records raw logger errors", () => {
+		const at = new Date("2026-12-24T12:00:00Z");
+		recordLastError("Joint", new Error("first"), at);
+		recordLogError("BenchUp: unexpected failure", at);
+		expect(getErrors().map((error) => [error.context, error.message])).toEqual([
+			["Joint", "first"],
+			["Plugin", "BenchUp: unexpected failure"],
+		]);
+	});
+
+	it("caps history at the recent error limit", () => {
+		for (let index = 0; index < MAX_RECENT_ERRORS + 5; index += 1) {
+			recordLastError("Joint", new Error(`failure ${index}`));
+		}
+		expect(getErrors()).toHaveLength(MAX_RECENT_ERRORS);
+		expect(getErrors()[0]?.message).toBe("failure 5");
+		expect(getLastError()?.message).toBe(`failure ${MAX_RECENT_ERRORS + 4}`);
+	});
+
+	it("notifies subscribers when errors are added or cleared", () => {
+		let calls = 0;
+		const unsubscribe = subscribeErrors(() => {
+			calls += 1;
+		});
+		recordLastError("Joint", new Error("first"));
+		clearErrors();
+		expect(calls).toBe(2);
+		unsubscribe();
+		recordLastError("Joint", new Error("second"));
+		expect(calls).toBe(2);
+	});
+
+	it("reports no error after clearing", () => {
 		recordLastError("Joint", new Error("failed"));
-		clearLastError();
+		clearErrors();
 		expect(getLastError()).toBeUndefined();
 		expect(lastErrorPayload()).toEqual({ command: "lastError", ok: true });
 	});

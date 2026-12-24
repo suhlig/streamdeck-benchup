@@ -3,7 +3,7 @@
 	"Name": "BenchUp",
 	"Version": "1.2.0.0",
 	"Author": "Steffen Uhlig",
-	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, viewport framing, model checks, build estimates, and bridge status.",
+	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, viewport framing, model checks, build estimates, bridge status, and an error console.",
 	"UUID": "it.uhlig.benchup",
 	"SDKVersion": 3,
 	"CodePath": "bin/plugin.js",
@@ -242,6 +242,22 @@
 			"States": [
 				{
 					"Image": "imgs/actions/material-slot/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Error Console",
+			"UUID": "it.uhlig.benchup.error-console",
+			"Icon": "imgs/actions/error-console/icon",
+			"Tooltip": "Open the local Stream Deck plugin error console with recent failures and the plugin log. Long press opens the documentation.",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/error-console/key",
 					"ShowTitle": false
 				}
 			]

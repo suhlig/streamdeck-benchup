@@ -26,7 +26,7 @@ Production work follows the same order in miniature: add the joint, check it, re
 
 Every key has two gestures. A short press (release before 500 ms) performs the action. A long press (hold for 500 ms) opens the documentation for that action in your default browser instead of running it; the documentation opens as soon as the hold threshold is reached, without waiting for release, and releasing the key afterwards does nothing. The docs base URL defaults to `https://suhlig.github.io/streamdeck-benchup/actions/`, so each action opens its own page (for example `actions/add-joint.html`); it can be changed in the plugin's global setting **Action docs URL**, including to a local `file://` single-page file where an `#anchor` is appended instead. Short actions still run on key release so a long press can be distinguished without running both behaviours.
 
-A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. Select the failed key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, and the **Latest plugin log** panel below the action settings shows the latest lines. See Troubleshooting below for the log paths. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
+A key that runs a change is one undo step in BenchUp, even when the action performs several CLI calls. If a press fails, the key shows a short error, alerts, and the full error with hint is written to the plugin log. Select the failed key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, and the **Latest plugin log** panel below the action settings shows the latest lines. Press the **Error Console** key to open the recent errors and log in your browser. See Troubleshooting below for the log paths. In live mode this follows BenchUp's normal rules: the project must be open with **Settings → Agent connection → Allow agent connection** enabled and the pairing token supplied through the environment.
 
 Selection-aware keys read the current selection from BenchUp. Make the selection in the editor before pressing the key.
 
@@ -137,6 +137,14 @@ Slot bindings are remembered per BenchUp project in global settings, keyed by `p
 
 While at least one Material Slot key is visible, the action reads `get_scene` once when the page appears and refreshes every 10 seconds, repainting all visible slots from the shared snapshot. The timer stops when no Material Slot key is visible, so there is no background polling. Settings changes repaint the affected key. An empty slot shows an idle badge and pressing it alerts with a hint to assign the material in BenchUp first. Pressing a filled slot with a selection calls `set_material` for all selected object ids in one undo step; an empty selection alerts. A successful press shows OK, and long press opens this section.
 
+## Error Console
+
+Opens this Stream Deck plugin's local error console in your default browser, served by the plugin on `127.0.0.1` while the plugin is running. The key shows the number of errors recorded since the plugin started, or **LOG** when there are none.
+
+The console captures every plugin error-level message for the current plugin run, keeping the most recent 100 entries with context, message, hint, and timestamp. It also shows the latest plugin log tail, which remains the durable history across plugin restarts. Buttons on the page refresh the data, copy the log, copy an individual error, open the log file in your default text editor, or reveal its folder. Long press opens this section.
+
+The console listens on `127.0.0.1` (default port `47616`; set `BENCHUP_ERROR_CONSOLE_PORT` to change it, and if the port is busy the plugin tries the next ten ports). Pressing the key again opens the console URL; closing the browser tab hides the UI until the key is pressed again.
+
 ## The shipped 5×3 profile
 
 The repository includes `profiles/BenchUp.streamDeckProfile` with three pages, **Main**, **Joinery**, and **Materials**, so the joinery actions and project materials have pages of their own.
@@ -146,7 +154,7 @@ Main page:
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | | Grain |
-| Fit Model | Fit Selection | Center Origin | | |
+| Fit Model | Fit Selection | Center Origin | | Error Console |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
 Joinery page:
@@ -165,13 +173,13 @@ Materials page:
 | Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
 | Joinery | Slot 10 | Slot 11 | Slot 12 | |
 
-The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, fitting, and viewport framing actions. The main page's middle row holds three **Viewport** keys configured for Fit Model, Fit Selection, and Center Origin; they require Live mode. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
+The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, fitting, viewport framing, and error-console actions. The main page's middle row holds three **Viewport** keys configured for Fit Model, Fit Selection, and Center Origin; they require Live mode. The right-edge **Error Console** key opens the local error console. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
 
-The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Viewport keys use their `mode` setting (`fit-model`, `fit-selection`, or `center-origin`) and require Live mode. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
+The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Viewport keys use their `mode` setting (`fit-model`, `fit-selection`, or `center-origin`) and require Live mode. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Error Console has no per-key settings. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
 
 ## Troubleshooting
 
-When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. The **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
+When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. Press the **Error Console** key to open the local browser console with recent errors and the log tail; the **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
 
 The plugin log lives in the `logs` folder inside the installed plugin:
 

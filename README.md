@@ -34,6 +34,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
 - **Grain** — remembers the last used direction, starting at X in a new project; a new selection gets that direction, and pressing again with the same selection advances X → Y → Z → X.
 - **Viewport** — frames the open BenchUp modeling viewport: fit the model, fit the selection, or center on the origin. Live mode only; changes only the camera and creates no undo step.
+- **Error Console** — opens a local web console with recent plugin errors, hints, the full log tail, and copy/open-log buttons; the key shows the current error count.
 - **Material Slot** — assigns a stock material in use in the open BenchUp project to the selection in one undo step; the Materials page fills thirteen slot keys from the project and remembers each material's slot.
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
 - **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
@@ -51,7 +52,7 @@ Main page:
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | | Grain |
-| Fit Model | Fit Selection | Center Origin | | |
+| Fit Model | Fit Selection | Center Origin | | Error Console |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
 Joinery page:
@@ -70,7 +71,7 @@ Materials page:
 | Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
 | Joinery | Slot 10 | Slot 11 | Slot 12 | |
 
-The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, the lower-left **Main** key on the joinery page uses **Previous Page**, the lower-right **Materials** key on the joinery page uses **Next Page**, and the lower-left **Joinery** key on the materials page uses **Previous Page**, all retitled for clarity. The main page's middle row holds three **Viewport** keys configured for Fit Model, Fit Selection, and Center Origin; they require Live mode. The joinery page holds eight Add Joint presets and Flip Joint; Half-lap, Rabbet, and Custom remain available in the Add Joint property inspector. The materials page holds thirteen Material Slot keys numbered `0` to `12`; their labels and targets come from the materials in use in the open BenchUp project, with stable per-project slot bindings. The lower-right key on the materials page is left free so a Next Page action can be added if the page ever grows. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) and Material Slot bindings are global and are not part of the profile.
+The lower-right **Joinery** key on the main page uses Stream Deck's built-in **Next Page** action, the lower-left **Main** key on the joinery page uses **Previous Page**, the lower-right **Materials** key on the joinery page uses **Next Page**, and the lower-left **Joinery** key on the materials page uses **Previous Page**, all retitled for clarity. The main page's middle row holds three **Viewport** keys configured for Fit Model, Fit Selection, and Center Origin; they require Live mode. The right-edge **Error Console** key opens the local browser console with recent plugin errors and the log tail. The joinery page holds eight Add Joint presets and Flip Joint; Half-lap, Rabbet, and Custom remain available in the Add Joint property inspector. The materials page holds thirteen Material Slot keys numbered `0` to `12`; their labels and targets come from the materials in use in the open BenchUp project, with stable per-project slot bindings. The lower-right key on the materials page is left free so a Next Page action can be added if the page ever grows. The profile is associated with `/Applications/BenchUp.app` and clears the device UUID so it can be imported on another Stream Deck. Import it by double-clicking the file or using **Profiles → Import** in the Stream Deck app. The Grain key has no per-key axis setting; it starts on X and remembers the last direction used. Per-key presets are stored in the profile, while connection settings (mode, binary path, project path, token, bridge port, docs URL) and Material Slot bindings are global and are not part of the profile.
 
 ## Requirements
 
@@ -93,7 +94,7 @@ Select any BenchUp action and open its property inspector. Per-action settings a
 
 ## Troubleshooting
 
-Every failed key press writes the full error and hint to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. The **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
+Every failed key press writes the full error and hint to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. Press the **Error Console** key to open the local browser console with recent errors and the log tail; the **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
 
 The plugin log files are also on disk, in the `logs` folder inside the installed plugin:
 
@@ -164,5 +165,6 @@ npm run watch
 - [ADR 0011](docs/adr/0011-remove-cut-list-action.md) — removing the Cut List action and its Main-page key.
 - [ADR 0012](docs/adr/0012-property-inspector-plugin-log.md) — reading the latest plugin log in the property inspector and documenting the log locations.
 - [ADR 0014](docs/adr/0014-last-error-in-property-inspector.md) — showing a structured last error card and moving the log panel out of connection settings.
+- [ADR 0015](docs/adr/0015-local-error-console.md) — local web error console, error capture, and the dedicated errors key.
 - [ADR 0013](docs/adr/0013-viewport-framing-keys.md) — live viewport framing keys (Fit model, Fit selection, Center on origin) and their Main-page layout.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

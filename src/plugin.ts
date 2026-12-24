@@ -13,9 +13,12 @@ import { RedoAction } from "./actions/redo.js";
 import { BridgeStatusAction } from "./actions/status.js";
 import { UndoAction } from "./actions/undo.js";
 import { ViewportAction } from "./actions/viewport.js";
+import { ErrorConsoleAction } from "./actions/error-console.js";
 import { lastErrorPayload, parseLastErrorCommand } from "./last-error.js";
 import { handleLogCommand, parseLogCommand, pluginLogDirectory } from "./logging.js";
+import { installErrorCapture } from "./plugin-errors.js";
 
+installErrorCapture();
 streamDeck.logger.setLevel("info");
 streamDeck.logger.info(`BenchUp: plugin log directory ${pluginLogDirectory()}`);
 
@@ -32,6 +35,7 @@ streamDeck.actions.registerAction(new NudgeAction());
 streamDeck.actions.registerAction(new GrainAction());
 streamDeck.actions.registerAction(new ViewportAction());
 streamDeck.actions.registerAction(new MaterialSlotAction());
+streamDeck.actions.registerAction(new ErrorConsoleAction());
 
 streamDeck.ui.onSendToPlugin((ev) => {
 	if (parseLastErrorCommand(ev.payload)) {

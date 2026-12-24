@@ -21,6 +21,7 @@ const actionPages = [
 	"grain",
 	"viewport",
 	"material-slot",
+	"error-console",
 ];
 
 describe("documentation site", () => {
