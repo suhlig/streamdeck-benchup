@@ -4,10 +4,13 @@ import streamDeck from "@elgato/streamdeck";
 
 import { ERROR_CONSOLE_HTML } from "./error-console-page.js";
 import { getErrors } from "./last-error.js";
+import { applyPluginLogLevel, currentPluginLogLevel, parsePluginLogLevel } from "./log-level.js";
 import { handleLogCommand } from "./logging.js";
+import { saveStoredLogLevel } from "./settings.js";
 
 const DEFAULT_PORT = 47616;
 const PORT_ATTEMPTS = 10;
+const MAX_JSON_BODY_BYTES = 4096;
 
 let server: Server | undefined;
 let consoleUrl: string | undefined;
@@ -57,6 +60,33 @@ function acceptsJsonPost(req: IncomingMessage): boolean {
 	return true;
 }
 
+function readJsonBody(req: IncomingMessage, limit = MAX_JSON_BODY_BYTES): Promise<string> {
+	return new Promise((resolve, reject) => {
+		let size = 0;
+		let tooLarge = false;
+		const chunks: Buffer[] = [];
+		req.on("data", (chunk: Buffer) => {
+			if (tooLarge) {
+				return;
+			}
+			size += chunk.length;
+			if (size > limit) {
+				tooLarge = true;
+				chunks.length = 0;
+				reject(new Error("Request body too large."));
+				return;
+			}
+			chunks.push(chunk);
+		});
+		req.on("end", () => {
+			if (!tooLarge) {
+				resolve(Buffer.concat(chunks).toString("utf8"));
+			}
+		});
+		req.on("error", reject);
+	});
+}
+
 async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
 	const url = new URL(req.url ?? "/", "http://127.0.0.1");
 	const path = url.pathname;
@@ -71,6 +101,7 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
 		sendJson(res, 200, {
 			errors: getErrors().slice().reverse(),
 			log,
+			logLevel: currentPluginLogLevel(),
 		});
 		return;
 	}
@@ -83,7 +114,37 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise
 		}
 		req.resume();
 		const result = await handleLogCommand(path === "/api/open-log" ? "openLog" : "revealLog");
+		if (!result.ok) {
+			streamDeck.logger.warn(`BenchUp error console: ${result.error ?? "log action failed"}`);
+		}
 		sendJson(res, result.ok ? 200 : 500, result);
+		return;
+	}
+
+	if (path === "/api/log-level") {
+		if (!acceptsJsonPost(req)) {
+			req.resume();
+			sendJson(res, 403, { ok: false, error: "Forbidden." });
+			return;
+		}
+		let body: unknown;
+		try {
+			body = JSON.parse(await readJsonBody(req));
+		} catch (error) {
+			sendJson(res, 400, { ok: false, error: `Expected a JSON body: ${String(error)}` });
+			return;
+		}
+		const level = parsePluginLogLevel((body as { level?: unknown } | null)?.level);
+		if (!level) {
+			sendJson(res, 400, { ok: false, error: "Unknown log level. Use error, warn, info or debug." });
+			return;
+		}
+		const applied = applyPluginLogLevel(level);
+		streamDeck.logger.info(`BenchUp: log level set to ${applied}`);
+		void saveStoredLogLevel(applied).catch((error) => {
+			streamDeck.logger.warn(`BenchUp: could not save the log level: ${String(error)}`);
+		});
+		sendJson(res, 200, { ok: true, level: applied });
 		return;
 	}
 
@@ -142,6 +203,7 @@ export async function errorConsoleUrl(): Promise<string> {
 				candidate.unref?.();
 				server = candidate;
 				consoleUrl = `http://127.0.0.1:${port}/`;
+				streamDeck.logger.info(`BenchUp: error console listening at ${consoleUrl}`);
 				return consoleUrl;
 			} catch (error) {
 				if (candidate.listening) {
@@ -163,6 +225,7 @@ export async function errorConsoleUrl(): Promise<string> {
 		const address = candidate.address();
 		const port = typeof address === "object" && address !== null ? address.port : base;
 		consoleUrl = `http://127.0.0.1:${port}/`;
+		streamDeck.logger.info(`BenchUp: error console listening at ${consoleUrl}`);
 		return consoleUrl;
 	})();
 	try {

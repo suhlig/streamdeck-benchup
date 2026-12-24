@@ -3,8 +3,10 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import streamDeck from "@elgato/streamdeck";
+
 import type { BenchUpConfig } from "./config.js";
-import { BenchUpError } from "./errors.js";
+import { BenchUpError, describeError } from "./errors.js";
 import type { BatchCall, BatchResult, SceneResult, UndoResult } from "./types.js";
 
 type CliResult = {
@@ -172,9 +174,18 @@ export class BenchUpClient {
 
 	async callTool<TResult = Record<string, unknown>>(tool: string, args: Record<string, unknown> = {}): Promise<TResult> {
 		return enqueue(async () => {
+			const started = Date.now();
 			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
-			const result = await this.runCli(["call", ...target, tool, JSON.stringify(args)], this.callTimeoutMs);
-			return this.parseResult<TResult>(result.stdout);
+			streamDeck.logger.debug(`BenchUp CLI: call ${tool}`);
+			try {
+				const result = await this.runCli(["call", ...target, tool, JSON.stringify(args)], this.callTimeoutMs);
+				const parsed = this.parseResult<TResult>(result.stdout);
+				streamDeck.logger.debug(`BenchUp CLI: ${tool} completed in ${Date.now() - started} ms`);
+				return parsed;
+			} catch (error) {
+				streamDeck.logger.debug(`BenchUp CLI: ${tool} failed after ${Date.now() - started} ms: ${describeError(error)}`);
+				throw error;
+			}
 		});
 	}
 
@@ -184,27 +195,48 @@ export class BenchUpClient {
 		}
 		const lines = calls.map((call) => JSON.stringify({ tool: call.tool, arguments: call.arguments ?? {} })).join("\n");
 		return enqueue(async () => {
+			const started = Date.now();
 			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
-			const result = await this.runCli(["call", ...target, "--batch", "-"], this.callTimeoutMs, `${lines}\n`);
-			return this.parseResult<BatchResult<TResult>>(result.stdout);
+			const tools = calls.map((call) => call.tool).join(", ");
+			streamDeck.logger.debug(`BenchUp CLI: batch [${tools}]`);
+			try {
+				const result = await this.runCli(["call", ...target, "--batch", "-"], this.callTimeoutMs, `${lines}\n`);
+				const parsed = this.parseResult<BatchResult<TResult>>(result.stdout);
+				streamDeck.logger.debug(`BenchUp CLI: batch [${tools}] completed in ${Date.now() - started} ms`);
+				return parsed;
+			} catch (error) {
+				streamDeck.logger.debug(`BenchUp CLI: batch [${tools}] failed after ${Date.now() - started} ms: ${describeError(error)}`);
+				throw error;
+			}
 		});
 	}
 
 	async undo(redo = false): Promise<UndoResult> {
 		return enqueue(async () => {
+			const started = Date.now();
 			const command = redo ? "redo" : "undo";
 			const target = this.config.mode === "live" ? ["--live"] : this.projectTarget();
-			const result = await this.runCli([command, ...target], this.callTimeoutMs);
-			return this.parseResult<UndoResult>(result.stdout);
+			streamDeck.logger.debug(`BenchUp CLI: ${command}`);
+			try {
+				const result = await this.runCli([command, ...target], this.callTimeoutMs);
+				const parsed = this.parseResult<UndoResult>(result.stdout);
+				streamDeck.logger.debug(`BenchUp CLI: ${command} completed in ${Date.now() - started} ms`);
+				return parsed;
+			} catch (error) {
+				streamDeck.logger.debug(`BenchUp CLI: ${command} failed after ${Date.now() - started} ms: ${describeError(error)}`);
+				throw error;
+			}
 		});
 	}
 
 	async getProjectInfo(): Promise<{ name?: string; selectionCount: number }> {
 		const scene = await this.callTool<SceneResult>("get_scene", { sections: ["selection"] });
-		return {
+		const info = {
 			name: scene.project?.name ?? scene.document?.name,
 			selectionCount: scene.selection?.length ?? 0,
 		};
+		streamDeck.logger.debug(`BenchUp CLI: project ${info.name ?? "unnamed"} with ${info.selectionCount} selected`);
+		return info;
 	}
 
 	private projectTarget(): string[] {

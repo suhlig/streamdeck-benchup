@@ -52,22 +52,29 @@ export class DistributeAction extends BenchUpKeyAction<DistributeSettings> {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent<DistributeSettings>): Promise<void> {
+		const resolved = resolveSettings(ev.payload.settings ?? {});
+		streamDeck.logger.debug(`BenchUp space: key appeared (${ev.action.id}) axis=${resolved.axis} mode=${resolved.mode} ends=${resolved.ends}`);
 		if (ev.action.isKey()) {
 			await paintKey(ev.action, defaultBadge(ev.payload.settings ?? {}));
 		}
 	}
 
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<DistributeSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		const resolved = resolveSettings(settings);
+		streamDeck.logger.debug(`BenchUp space: settings changed (${ev.action.id}) axis=${resolved.axis} mode=${resolved.mode} ends=${resolved.ends}`);
 		if (ev.action.isKey()) {
-			await paintKey(ev.action, defaultBadge(ev.payload.settings ?? {}));
+			await paintKey(ev.action, defaultBadge(settings));
 		}
 	}
 
 	protected async onShortPress(ev: KeyUpEvent<DistributeSettings>): Promise<void> {
 		const settings = resolveSettings(ev.payload.settings ?? {});
 		try {
+			streamDeck.logger.debug(`BenchUp space: running axis=${settings.axis} mode=${settings.mode} ends=${settings.ends} from=${settings.fromMm ?? "auto"} to=${settings.toMm ?? "auto"}`);
 			const { client } = await getBenchUp();
 			const selection = await readSelectedObjects(client);
+			streamDeck.logger.debug(`BenchUp space: selected ${selection.objects.length} object(s)`);
 			if (selection.objects.length < 2) {
 				throw new BenchUpError("Select at least two boards to distribute.", {
 					hint: "Select the shelves or slats that should be spaced evenly.",
@@ -88,6 +95,7 @@ export class DistributeAction extends BenchUpKeyAction<DistributeSettings> {
 				}
 				from = from ?? computed.from;
 				to = to ?? computed.to;
+				streamDeck.logger.debug(`BenchUp space: bounds ${computed.from}..${computed.to} mm along ${settings.axis}`);
 			}
 			if (to <= from) {
 				throw new BenchUpError("The distribution range is empty.", {

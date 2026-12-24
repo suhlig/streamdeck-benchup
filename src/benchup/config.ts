@@ -7,6 +7,7 @@ export type StoredSettings = {
 	agentToken?: string;
 	bridgePort?: string;
 	docsUrl?: string;
+	logLevel?: string;
 	grainProject?: string;
 	grainAxis?: string;
 	materialProject?: string;

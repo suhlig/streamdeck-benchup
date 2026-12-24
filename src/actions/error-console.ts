@@ -33,12 +33,14 @@ export class ErrorConsoleAction extends BenchUpKeyAction {
 		if (!ev.action.isKey()) {
 			return;
 		}
+		streamDeck.logger.debug(`BenchUp error-console: key appeared (${ev.action.id})`);
 		this.visible.set(ev.action.id, ev.action);
 		await paintKey(ev.action, badge());
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent): void {
 		super.onWillDisappear(ev);
+		streamDeck.logger.debug(`BenchUp error-console: key disappeared (${ev.action.id})`);
 		this.visible.delete(ev.action.id);
 	}
 
@@ -50,6 +52,7 @@ export class ErrorConsoleAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp error-console: opening console");
 			const url = await errorConsoleUrl();
 			await streamDeck.system.openUrl(url);
 			await ev.action.showOk().catch(() => undefined);

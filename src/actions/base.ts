@@ -13,6 +13,7 @@ export const LONG_PRESS_MS = 500;
 export async function openActionDocs(anchor: string): Promise<void> {
 	try {
 		const url = await actionDocsUrl(anchor);
+		streamDeck.logger.debug(`BenchUp: opening action documentation ${anchor}: ${url}`);
 		await streamDeck.system.openUrl(url);
 	} catch (error) {
 		streamDeck.logger.warn(`BenchUp: could not open action documentation: ${String(error)}`);
@@ -45,9 +46,11 @@ export abstract class BenchUpKeyAction<TSettings extends JsonObject = JsonObject
 			return;
 		}
 		this.pressedKeys.add(id);
+		streamDeck.logger.debug(`BenchUp ${this.docAnchor}: key down (${id})`);
 		const timer = setTimeout(() => {
 			this.longPressTimers.delete(id);
 			this.longPressFired.add(id);
+			streamDeck.logger.debug(`BenchUp ${this.docAnchor}: long press (${id})`);
 			void this.openDocs(this.docAnchor).catch((error) => {
 				streamDeck.logger.warn(`BenchUp: could not open action documentation: ${String(error)}`);
 			});
@@ -65,15 +68,18 @@ export abstract class BenchUpKeyAction<TSettings extends JsonObject = JsonObject
 			this.longPressTimers.delete(id);
 		}
 		if (this.longPressFired.delete(id)) {
+			streamDeck.logger.debug(`BenchUp ${this.docAnchor}: long press released (${id})`);
 			return;
 		}
+		streamDeck.logger.debug(`BenchUp ${this.docAnchor}: short press (${id})`);
 		await this.onShortPress(ev);
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<TSettings>): void {
 		const id = ev.action.id;
-		this.pressedKeys.delete(id);
-		this.longPressFired.delete(id);
+		if (this.pressedKeys.delete(id) || this.longPressFired.delete(id) || this.longPressTimers.has(id)) {
+			streamDeck.logger.debug(`BenchUp ${this.docAnchor}: key disappeared (${id})`);
+		}
 		const timer = this.longPressTimers.get(id);
 		if (timer !== undefined) {
 			clearTimeout(timer);

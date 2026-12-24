@@ -17,12 +17,15 @@ export class BridgeStatusAction extends BenchUpKeyAction {
 	private readonly visible = new Set<string>();
 	private timer: NodeJS.Timeout | undefined;
 	private refreshing = false;
+	private offline = false;
+	private lastError: string | undefined;
 
 	constructor() {
 		super("bridge-status");
 	}
 
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
+		streamDeck.logger.debug(`BenchUp status: key appeared (${ev.action.id})`);
 		this.visible.add(ev.action.id);
 		this.ensureTimer();
 		if (ev.action.isKey()) {
@@ -32,10 +35,12 @@ export class BridgeStatusAction extends BenchUpKeyAction {
 
 	override onWillDisappear(ev: WillDisappearEvent): void {
 		super.onWillDisappear(ev);
+		streamDeck.logger.debug(`BenchUp status: key disappeared (${ev.action.id})`);
 		this.visible.delete(ev.action.id);
 		if (this.visible.size === 0 && this.timer) {
 			clearInterval(this.timer);
 			this.timer = undefined;
+			streamDeck.logger.debug("BenchUp status: refresh timer stopped");
 		}
 	}
 
@@ -47,6 +52,7 @@ export class BridgeStatusAction extends BenchUpKeyAction {
 		if (this.timer) {
 			return;
 		}
+		streamDeck.logger.debug("BenchUp status: refresh timer started");
 		this.timer = setInterval(() => {
 			void this.refreshAll();
 		}, 10_000);
@@ -85,9 +91,23 @@ export class BridgeStatusAction extends BenchUpKeyAction {
 			if (alertOnError) {
 				await action.showOk().catch(() => undefined);
 			}
+			if (this.offline) {
+				this.offline = false;
+				this.lastError = undefined;
+				streamDeck.logger.info(`BenchUp status: online (${config.mode}, ${name})`);
+			} else {
+				streamDeck.logger.debug(`BenchUp status: online (${config.mode}, ${name}, ${project.selectionCount} selected)`);
+			}
 			return true;
 		} catch (error) {
-			streamDeck.logger.warn(`BenchUp status: ${describeError(error)}`);
+			const message = describeError(error);
+			this.offline = true;
+			if (message !== this.lastError) {
+				this.lastError = message;
+				streamDeck.logger.warn(`BenchUp status: ${message}`);
+			} else {
+				streamDeck.logger.debug(`BenchUp status: ${message} (still offline)`);
+			}
 			await action
 				.setImage(
 					badgeImage({

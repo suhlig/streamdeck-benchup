@@ -34,7 +34,7 @@ The long version of this workflow, every key, its settings, and the limitations 
 - **Nudge** — moves the selection a configured signed distance along X, Y, or Z.
 - **Grain** — remembers the last used direction, starting at X in a new project; a new selection gets that direction, and pressing again with the same selection advances X → Y → Z → X.
 - **Viewport** — frames the open BenchUp modeling viewport: fit the model, fit the selection, or center on the origin. Live mode only; changes only the camera and creates no undo step.
-- **Error Console** — opens a local web console with recent plugin errors, hints, the full log tail, and copy/open-log buttons; the key shows the current error count.
+- **Error Console** — opens a local web console with recent plugin errors, hints, the full log tail, copy/open-log buttons, and a **Log level** dropdown; the key shows the current error count.
 - **Material Slot** — assigns a stock material in use in the open BenchUp project to the selection in one undo step; the Materials page fills thirteen slot keys from the project and remembers each material's slot.
 - **Estimate** — summarizes board count and build time on the key and logs the full result.
 - **Bridge Status** — shows Live/File connection state and project name, refreshing every 10 seconds.
@@ -95,6 +95,8 @@ Select any BenchUp action and open its property inspector. Per-action settings a
 ## Troubleshooting
 
 Every failed key press writes the full error and hint to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. Press the **Error Console** key to open the local browser console with recent errors and the log tail; the **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
+
+The plugin logs completed actions and connection changes at **Info** (the default), recoverable issues at **Warn**, and failures at **Error**. Choose **Debug** in the console's **Log level** dropdown to also record key lifecycle events, settings changes, press parameters, selection counts, and BenchUp CLI calls with their duration; the choice is saved in global settings. `BENCHUP_LOG_LEVEL` sets the initial level when no saved choice exists. The plugin never writes the agent pairing token to the log.
 
 The plugin log files are also on disk, in the `logs` folder inside the installed plugin:
 
@@ -166,5 +168,6 @@ npm run watch
 - [ADR 0012](docs/adr/0012-property-inspector-plugin-log.md) — reading the latest plugin log in the property inspector and documenting the log locations.
 - [ADR 0014](docs/adr/0014-last-error-in-property-inspector.md) — showing a structured last error card and moving the log panel out of connection settings.
 - [ADR 0015](docs/adr/0015-local-error-console.md) — local web error console, error capture, and the dedicated errors key.
+- [ADR 0016](docs/adr/0016-action-logging-and-log-level.md) — leveled action instrumentation and the console log-level control.
 - [ADR 0013](docs/adr/0013-viewport-framing-keys.md) — live viewport framing keys (Fit model, Fit selection, Center on origin) and their Main-page layout.
 - [docs/actions.md](docs/actions.md) — full furniture workflow, action reference, settings, and limits.

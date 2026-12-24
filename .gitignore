@@ -8,5 +8,6 @@ node_modules/
 # Build and test output
 coverage/
 dist/
+logs/
 *.streamDeckPlugin
 _site/

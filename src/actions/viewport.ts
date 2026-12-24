@@ -19,14 +19,18 @@ export class ViewportAction extends BenchUpKeyAction<ViewportSettings> {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent<ViewportSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp viewport: key appeared (${ev.action.id}) mode=${viewportMode(settings)}`);
 		if (ev.action.isKey()) {
-			await paintKey(ev.action, badge(ev.payload.settings ?? {}));
+			await paintKey(ev.action, badge(settings));
 		}
 	}
 
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<ViewportSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp viewport: settings changed (${ev.action.id}) mode=${viewportMode(settings)}`);
 		if (ev.action.isKey()) {
-			await paintKey(ev.action, badge(ev.payload.settings ?? {}));
+			await paintKey(ev.action, badge(settings));
 		}
 	}
 
@@ -34,6 +38,7 @@ export class ViewportAction extends BenchUpKeyAction<ViewportSettings> {
 		const mode = viewportMode(ev.payload.settings ?? {});
 		const spec = viewportSpec(mode);
 		try {
+			streamDeck.logger.debug(`BenchUp viewport: running ${spec.tool} (${mode})`);
 			const { client, config } = await getBenchUp();
 			if (config.mode !== "live") {
 				throw new BenchUpError("View framing needs Live mode.", {

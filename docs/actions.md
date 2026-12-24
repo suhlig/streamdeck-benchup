@@ -143,6 +143,8 @@ Opens this Stream Deck plugin's local error console in your default browser, ser
 
 The console captures every plugin error-level message for the current plugin run, keeping the most recent 100 entries with context, message, hint, and timestamp. It also shows the latest plugin log tail, which remains the durable history across plugin restarts. Buttons on the page refresh the data, copy the log, copy an individual error, open the log file in your default text editor, or reveal its folder. Long press opens this section.
 
+The **Log level** dropdown in the console toolbar switches between `Error`, `Warn`, `Info` (the default), and `Debug` and saves the choice in the plugin's global settings so it survives a restart. `Debug` adds key lifecycle events, settings changes, press parameters, selection counts, and BenchUp CLI calls with their duration; `Info` records completed actions and connection transitions; `Warn` keeps recoverable anomalies; `Error` keeps failures. Set `BENCHUP_LOG_LEVEL` to choose the initial level before any saved setting exists.
+
 The console listens on `127.0.0.1` (default port `47616`; set `BENCHUP_ERROR_CONSOLE_PORT` to change it, and if the port is busy the plugin tries the next ten ports). Pressing the key again opens the console URL; closing the browser tab hides the UI until the key is pressed again.
 
 ## The shipped 5×3 profile
@@ -179,7 +181,7 @@ The Grain key in the profile starts on X and remembers the last used direction; 
 
 ## Troubleshooting
 
-When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. Press the **Error Console** key to open the local browser console with recent errors and the log tail; the **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder.
+When a key fails, its short error and alert are only a summary: the full BenchUp error and hint are written to the plugin log. Select the failed BenchUp key in the Stream Deck app; the property inspector shows a **Last error** card with the full message and hint, plus **Show log** and **Open log file** buttons. Press the **Error Console** key to open the local browser console with recent errors and the log tail; the **Latest plugin log** panel below the action settings shows the most recent 40 lines, refreshes them, opens the log file in your default text editor, or reveals its folder. For a detailed trace of presses, settings, selections, and CLI calls, choose **Debug** in the console's **Log level** dropdown, or set `BENCHUP_LOG_LEVEL=debug` before starting the plugin.
 
 The plugin log lives in the `logs` folder inside the installed plugin:
 

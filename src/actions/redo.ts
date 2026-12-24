@@ -11,6 +11,7 @@ export class RedoAction extends BenchUpKeyAction {
 	}
 
 	override onWillAppear(ev: WillAppearEvent): void {
+		streamDeck.logger.debug(`BenchUp redo: key appeared (${ev.action.id})`);
 		if (ev.action.isKey()) {
 			void ev.action.setTitle("Redo").catch(() => undefined);
 		}
@@ -18,6 +19,7 @@ export class RedoAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp redo: running");
 			const { client } = await getBenchUp();
 			const result = await client.undo(true);
 			streamDeck.logger.info(`BenchUp: redone ${result.redone ?? "last change"}`);

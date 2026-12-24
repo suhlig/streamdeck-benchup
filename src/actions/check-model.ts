@@ -14,6 +14,7 @@ export class CheckModelAction extends BenchUpKeyAction {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
+		streamDeck.logger.debug(`BenchUp check-model: key appeared (${ev.action.id})`);
 		if (!ev.action.isKey()) {
 			return;
 		}
@@ -31,6 +32,7 @@ export class CheckModelAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp check-model: running");
 			const { client } = await getBenchUp();
 			const result = await client.callTool<CheckModelResult>("check_model", {});
 			const errors = result.errors ?? 0;

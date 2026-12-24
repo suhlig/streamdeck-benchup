@@ -39,14 +39,18 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent<JointSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp add-joint: key appeared (${ev.action.id}) preset=${resolveJointSettings(settings).presetId}`);
 		if (ev.action.isKey()) {
-			await paintKey(ev.action, defaultBadge(ev.payload.settings ?? {}));
+			await paintKey(ev.action, defaultBadge(settings));
 		}
 	}
 
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<JointSettings>): Promise<void> {
+		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp add-joint: settings changed (${ev.action.id}) preset=${resolveJointSettings(settings).presetId}`);
 		if (ev.action.isKey()) {
-			await paintKey(ev.action, defaultBadge(ev.payload.settings ?? {}));
+			await paintKey(ev.action, defaultBadge(settings));
 		}
 	}
 
@@ -54,11 +58,13 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 		const settings = ev.payload.settings ?? {};
 		const joint = resolveJointSettings(settings);
 		try {
+			streamDeck.logger.debug(`BenchUp add-joint: running ${joint.kind} (preset=${joint.presetId}, swap=${Boolean(settings.swapRoles)})`);
 			await paintKey(ev.action, { top: "Joint", main: joint.short, sub: "adding…", accent: COLORS.action });
 			const { client } = await getBenchUp();
 			const selection = await readSelectedObjects(client);
 			const selectedBoards = new Map(selection.objects.map((object) => [object.id, object]));
 			const boards = selection.ids.map((id) => selectedBoards.get(id)).filter((object): object is SceneObject => object !== undefined);
+			streamDeck.logger.debug(`BenchUp add-joint: selected ids=[${selection.ids.join(", ")}]`);
 			if (boards.length !== 2 || selection.ids.length !== 2) {
 				throw new BenchUpError("Select exactly two boards.", {
 					hint: "Select the board that enters the other and the board that receives it.",
@@ -89,6 +95,7 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 					extension = seamExtension(carrier, receiver, relation.axis);
 				}
 			}
+			streamDeck.logger.debug(`BenchUp add-joint: roles a=${roles.a} b=${roles.b}${extension === undefined ? "" : ` seam board=${extension.boardId} axis=${extension.axis}`}`);
 			const args: Record<string, unknown> = { a: roles.a, b: roles.b, kind: joint.kind };
 			if (Object.keys(joint.params).length > 0) {
 				args.params = joint.params;
@@ -108,6 +115,7 @@ export class AddJointAction extends BenchUpKeyAction<JointSettings> {
 			calls.push({ tool: "add_joint", arguments: args });
 			calls.push({ tool: "check_model", arguments: { only_new: true } });
 			const done = await client.batch(calls);
+			streamDeck.logger.debug(`BenchUp add-joint: batch ran ${calls.length} call(s)`);
 			const offset = extension === undefined ? 0 : 1;
 			const jointResult = (done.results?.[offset] ?? {}) as AddJointResult;
 			const check = (done.results?.[offset + 1] ?? {}) as CheckModelResult;

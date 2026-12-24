@@ -16,6 +16,7 @@ export class FlipJointAction extends BenchUpKeyAction {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
+		streamDeck.logger.debug(`BenchUp flip-joint: key appeared (${ev.action.id})`);
 		if (ev.action.isKey()) {
 			await paintKey(ev.action, DEFAULT_BADGE);
 		}
@@ -23,8 +24,10 @@ export class FlipJointAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp flip-joint: running");
 			const { client } = await getBenchUp();
 			const selected = await readSelectionIds(client);
+			streamDeck.logger.debug(`BenchUp flip-joint: selected [${selected.join(", ")}]`);
 			if (selected.length === 0) {
 				throw new BenchUpError("Select a joint or both boards it joins.", {
 					hint: "Select the joint itself, or the two boards that meet.",
@@ -47,6 +50,7 @@ export class FlipJointAction extends BenchUpKeyAction {
 				});
 			}
 
+			streamDeck.logger.debug(`BenchUp flip-joint: targets [${targets.join(", ")}]`);
 			await client.callTool<FlipJointResult>("flip_joint", { ids: targets });
 			await paintSuccess(ev.action, {
 				top: "Joint",

@@ -26,6 +26,9 @@ h2 { margin: 0 0 10px; font-size: 15px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 button { padding: 7px 11px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
 button:hover { border-color: var(--accent); }
+.field { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+select { padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+select:hover { border-color: var(--accent); }
 .status { min-height: 20px; color: var(--muted); font-size: 12px; margin: 0 0 12px; }
 section { margin-top: 20px; }
 .card { padding: 12px; margin-bottom: 10px; border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--danger) 8%, var(--panel)); }
@@ -50,6 +53,14 @@ pre { margin: 0; padding: 12px; max-height: 55vh; overflow: auto; border: 1px so
     <button type="button" id="copy-log">Copy log</button>
     <button type="button" id="open-log">Open log file</button>
     <button type="button" id="reveal-log">Reveal folder</button>
+    <label class="field" for="log-level">Log level
+      <select id="log-level">
+        <option value="error">Error</option>
+        <option value="warn">Warn</option>
+        <option value="info">Info</option>
+        <option value="debug">Debug</option>
+      </select>
+    </label>
   </div>
   <p id="status" class="status" aria-live="polite"></p>
   <section>
@@ -154,6 +165,10 @@ pre { margin: 0; padding: 12px; max-height: 55vh; overflow: auto; border: 1px so
     current = state;
     renderErrors(state.errors || []);
     renderLog(state.log);
+    const select = $("log-level");
+    if (state.logLevel && document.activeElement !== select) {
+      select.value = state.logLevel;
+    }
     $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
 
@@ -167,21 +182,23 @@ pre { margin: 0; padding: 12px; max-height: 55vh; overflow: auto; border: 1px so
     }
   }
 
-  async function post(path) {
+  async function post(path, payload, doneMessage) {
     try {
       const response = await fetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify(payload || {}),
       });
       const data = await response.json();
       if (data && data.ok === false) {
         setStatus(data.error || "Action failed.");
       } else {
-        setStatus("Done.");
+        setStatus(doneMessage || "Done.");
       }
+      return data;
     } catch (error) {
       setStatus("Console unavailable. Is the BenchUp plugin still running?");
+      return null;
     }
   }
 
@@ -193,6 +210,14 @@ pre { margin: 0; padding: 12px; max-height: 55vh; overflow: auto; border: 1px so
   });
   $("open-log").addEventListener("click", () => post("/api/open-log"));
   $("reveal-log").addEventListener("click", () => post("/api/reveal-log"));
+  $("log-level").addEventListener("change", async () => {
+    const level = $("log-level").value;
+    const data = await post("/api/log-level", { level }, "Log level set to " + level + ".");
+    if (data && data.ok !== false && data.level) {
+      setStatus("Log level set to " + data.level + ".");
+      $("log-level").blur();
+    }
+  });
 
   load();
   setInterval(load, 2000);
