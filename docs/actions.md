@@ -8,7 +8,7 @@ A furniture maker uses BenchUp at two rhythms. When designing, the mouse and key
 
 Those choices are what the Stream Deck replaces. Each key is a small, physical answer to a question you have already decided in your head. You select the two boards that meet and press **Shelf Groove** or **Dovetail**; you select one shelf and press **Copy**; you select the shelves and press **Distribute**; you press **Nudge Z −1** to bring a drawer front gap down to two millimetres; you press **Grain** on shelves for X, then press it repeatedly on a side to advance to Z and let the next sides inherit Z; you press **Check Model** to turn the key green, amber, or red. The deck is a joinery and repetition remote control with a health lamp, not a second place to draw.
 
-The deck is also deliberate about what it leaves alone. It does not create boards from nothing, type dimensions, navigate the 3D view, or show a full cut-list table. Those tasks belong to the editor, a keyboard, or an exported report. What remains on the deck is what a key press does better than a menu: one consistent decision, one undo step, immediate feedback.
+The deck is also deliberate about what it leaves alone. It does not create boards from nothing, type dimensions, orbit, pan, or zoom the 3D view, or show a full cut-list table; the Viewport keys only frame the model or selection and center on the origin. Those other tasks belong to the editor, a keyboard, or an exported report. What remains on the deck is what a key press does better than a menu: one consistent decision, one undo step, immediate feedback.
 
 **A bookcase.** Draw the carcass and one shelf. Select the shelf and press **Copy** as many times as you need shelves; each press is one copy and one undo step. Select all shelves and press **Distribute** with Z selected. The key finds the inner faces of the bottom and top boards and reports the resulting gap. Select a shelf and a side, press **Add Joint** with the shelf-groove preset, and read the key: green means the tongue-and-groove was added and the new model check is clean; amber **Flip A/B?** means the roles look reversed and **Flip Joint** corrects them in one press. Finally **Check Model** turns green; when a cut list is needed, BenchUp's own menu exports it.
 
@@ -117,6 +117,16 @@ Grain remembers the last used direction per BenchUp project and starts at X in a
 
 There are no per-key settings. The key shows the remembered or just-applied direction. Long press opens this section when the hold threshold is reached.
 
+## Viewport
+
+Frames the open BenchUp modeling viewport in one press. Requires **Live** mode with a project open in BenchUp 0.8.1 or newer; in File mode the key alerts and changes nothing. These commands change only the active camera, leave the model, selection, and undo history untouched, and create no undo step.
+
+Settings:
+
+- **Framing** — Fit model (`fit_view`), Fit selection (`fit_selection_view`), or Center on origin (`center_view_on_origin`), default Fit model.
+
+Fit model frames the whole model. Fit selection uses the designer's current selection and shows an amber **No sel.** state without moving the camera when there is nothing to frame. Center on origin moves the viewport target to `(0, 0, 0)` while keeping the current zoom and orientation. These commands are also available from the CLI as `benchup call --live fit_view`, `benchup call --live fit_selection_view`, and `benchup call --live center_view_on_origin`, and over live MCP under the same tool names. Long press opens this section.
+
 ## Material Slot
 
 Assigns a stock material that is already in use in the open BenchUp project to all selected boards in one undo step. The shipped profile has a **Materials** page of thirteen Material Slot keys numbered `0` to `12`. Slot numbers are an implementation detail of the `slot` setting; the page fills each key with one material the project uses, and the lower-right key is left free for a future Next Page action.
@@ -136,7 +146,7 @@ Main page:
 | | | | | |
 | --- | --- | --- | --- | --- |
 | Undo | Redo | Check Model | | Grain |
-| | | | | |
+| Fit Model | Fit Selection | Center Origin | | |
 | Copy | Distribute | Nudge Z −1 | Nudge Z +1 | Joinery |
 
 Joinery page:
@@ -155,9 +165,9 @@ Materials page:
 | Slot 5 | Slot 6 | Slot 7 | Slot 8 | Slot 9 |
 | Joinery | Slot 10 | Slot 11 | Slot 12 | |
 
-The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, and fitting actions. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
+The lower-right **Joinery** key on the main page is Stream Deck's built-in **Next Page** action, and the lower-left **Main** key on the joinery page is **Previous Page**; the lower-right **Materials** key on the joinery page is another **Next Page**, and the lower-left **Joinery** key on the materials page is **Previous Page**. All four are retitled for clarity and need no plugin settings. The joinery page holds eight Add Joint presets and Flip Joint, while the main page keeps history, validation, repetition, fitting, and viewport framing actions. The main page's middle row holds three **Viewport** keys configured for Fit Model, Fit Selection, and Center Origin; they require Live mode. The materials page holds thirteen project-driven Material Slot keys; its lower-right key is kept free so a Next Page action can be added if the page ever grows. Add the Half-lap or Rabbet presets, or Custom, to the joinery page in the Stream Deck app when needed.
 
-The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
+The Grain key in the profile starts on X and remembers the last used direction; there is no per-key axis setting. Viewport keys use their `mode` setting (`fit-model`, `fit-selection`, or `center-origin`) and require Live mode. Material Slot keys use their `slot` setting from `0` to `12` and need no material configuration; their bindings follow the open project. Every action's per-key settings are editable in the Stream Deck property inspector. The profile is associated with `/Applications/BenchUp.app` and has its device UUID cleared for import on another deck.
 
 ## Troubleshooting
 

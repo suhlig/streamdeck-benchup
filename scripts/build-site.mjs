@@ -22,6 +22,7 @@ const actionPages = [
 	{ slug: "nudge", title: "Nudge", icon: "nudge" },
 	{ slug: "distribute", title: "Distribute", icon: "distribute" },
 	{ slug: "grain", title: "Grain", icon: "grain" },
+	{ slug: "viewport", title: "Viewport", icon: "viewport" },
 	{ slug: "material-slot", title: "Material Slot", icon: "material-slot" },
 ];
 

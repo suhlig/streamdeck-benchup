@@ -116,6 +116,13 @@ export type UndoResult = {
 	redone?: string;
 };
 
+export type ViewportResult = {
+	ok?: boolean;
+	framed?: boolean;
+	reason?: string;
+	note?: string;
+};
+
 export type BatchCall = {
 	tool: string;
 	arguments?: Record<string, unknown>;

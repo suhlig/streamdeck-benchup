@@ -412,6 +412,20 @@
 				<div class="hint">A new project starts on X. Pressing Grain with a new selection applies the last used direction; pressing again with the same selection advances X → Y → Z → X and remembers the new direction for the next selection. Long press opens docs.</div>
 			</section>
 
+			<section data-action-section="it.uhlig.benchup.viewport" hidden>
+				<h2>Viewport</h2>
+				<div class="field">
+					<label for="viewportMode">Framing</label>
+					<select id="viewportMode" data-action-setting="mode">
+						<option value="fit-model">Fit model</option>
+						<option value="fit-selection">Fit selection</option>
+						<option value="center-origin">Center on origin</option>
+					</select>
+					<div class="hint">Live mode only. Pressing the key frames the open BenchUp viewport; it changes only the camera and creates no undo step. Fit selection uses the designer's current selection and reports when there is nothing to frame.</div>
+				</div>
+				<div class="note">Requires BenchUp 0.8.1+ in Live mode with a modeling viewport open. These commands are also available as <code>benchup call --live fit_view</code>, <code>fit_selection_view</code>, and <code>center_view_on_origin</code>.</div>
+			</section>
+
 			<section data-action-section="it.uhlig.benchup.material-slot" hidden>
 				<h2>Material Slot</h2>
 				<div class="field">

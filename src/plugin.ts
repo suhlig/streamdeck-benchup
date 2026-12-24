@@ -12,6 +12,7 @@ import { NudgeAction } from "./actions/nudge.js";
 import { RedoAction } from "./actions/redo.js";
 import { BridgeStatusAction } from "./actions/status.js";
 import { UndoAction } from "./actions/undo.js";
+import { ViewportAction } from "./actions/viewport.js";
 import { handleLogCommand, parseLogCommand, pluginLogDirectory } from "./logging.js";
 
 streamDeck.logger.setLevel("info");
@@ -28,6 +29,7 @@ streamDeck.actions.registerAction(new CopyAction());
 streamDeck.actions.registerAction(new DistributeAction());
 streamDeck.actions.registerAction(new NudgeAction());
 streamDeck.actions.registerAction(new GrainAction());
+streamDeck.actions.registerAction(new ViewportAction());
 streamDeck.actions.registerAction(new MaterialSlotAction());
 
 streamDeck.ui.onSendToPlugin((ev) => {

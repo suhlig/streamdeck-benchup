@@ -6,6 +6,7 @@
 - Superseded in part by: ADR 0005 (joinery actions moved to a dedicated profile page)
 - Superseded in part by: [ADR 0010](0010-materials-page.md) (Material action retired; replaced by Material Slot keys)
 - Superseded in part by: [ADR 0011](0011-remove-cut-list-action.md) (Cut List action removed)
+- Superseded in part by: [ADR 0013](0013-viewport-framing-keys.md) (viewport framing actions added)
 
 ## Context
 
@@ -28,7 +29,7 @@ The product and its README lead with the furniture-maker workflow, not with the 
 - **Keep Cut List** as an action, but its current key summary and plugin-log output are acknowledged as insufficient for shop use. Exporting or copying a usable cut list is P2.
 - **Demote Estimate and Bridge Status** out of the default main page. Both remain available in the plugin's action list for a reports or setup folder. Bridge Status is diagnostic, not a making task, and its 10-second polling is unnecessary background traffic; failed actions already alert on the key.
 - **Drop Create Board Preset** from the roadmap. Creating a board from nothing needs a position, and placing it is not a good keypad interaction. Copying an existing board or group and nudging it is the natural furniture workflow.
-- **Keep camera, navigation, and render preview out of scope** as recorded in ADR 0001.
+- **Keep camera, navigation, and render preview out of scope** as recorded in ADR 0001; the three live viewport framing actions are added by [ADR 0013](0013-viewport-framing-keys.md), while orbit, pan, zoom, reset camera, and standard views remain out of scope.
 
 ### P1 additions
 

@@ -3,7 +3,7 @@
 	"Name": "BenchUp",
 	"Version": "1.2.0.0",
 	"Author": "Steffen Uhlig",
-	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, build estimates, and bridge status.",
+	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, viewport framing, model checks, build estimates, and bridge status.",
 	"UUID": "it.uhlig.benchup",
 	"SDKVersion": 3,
 	"CodePath": "bin/plugin.js",
@@ -210,6 +210,22 @@
 			"States": [
 				{
 					"Image": "imgs/actions/grain/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Viewport",
+			"UUID": "it.uhlig.benchup.viewport",
+			"Icon": "imgs/actions/viewport/icon",
+			"Tooltip": "Frame the open BenchUp viewport: fit the model, fit the selection, or center on the origin. Long press opens the documentation.",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/viewport/key",
 					"ShowTitle": false
 				}
 			]

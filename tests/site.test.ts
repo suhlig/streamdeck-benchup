@@ -19,6 +19,7 @@ const actionPages = [
 	"nudge",
 	"distribute",
 	"grain",
+	"viewport",
 	"material-slot",
 ];
 
