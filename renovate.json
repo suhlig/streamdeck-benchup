@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "mode": "full",
+  "internalChecksFilter": "strict",
+  "rebaseWhen": "behind-base-branch",
   "dependencyDashboard": true,
   "packageRules": [
     {
@@ -26,6 +29,38 @@
       "matchPackageNames": ["vitest"],
       "matchUpdateTypes": ["digest", "pin", "minor", "patch"],
       "groupName": "Vitest"
+    },
+    {
+      "description": "Automerge non-major updates once the minimum release age has passed",
+      "matchUpdateTypes": ["digest", "pin", "patch", "minor"],
+      "minimumReleaseAge": "3 days",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Keep major updates manual",
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "7 days",
+      "automerge": false
+    },
+    {
+      "description": "Assign updates that require review to suhlig.",
+      "matchUpdateTypes": ["major"],
+      "assignees": ["suhlig"]
+    },
+    {
+      "description": "GitHub Actions are pinned to commit SHAs; auto-merge digest updates, which keep the tag named in the trailing comment. If checks fail, the digest assignment rule still adds suhlig.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
+      "description": "Assign digest and pin updates so a failing one reaches a human. Renovate skips the assignment while an automerge-enabled PR is green (assignAutomerge defaults to false), and adds it when checks fail.",
+      "matchUpdateTypes": ["digest", "pin"],
+      "assignees": ["suhlig"]
     }
   ]
 }
