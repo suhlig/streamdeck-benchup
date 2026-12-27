@@ -19,7 +19,9 @@ const actionPages = [
 	"nudge",
 	"distribute",
 	"grain",
+	"viewport",
 	"material-slot",
+	"error-console",
 ];
 
 describe("documentation site", () => {

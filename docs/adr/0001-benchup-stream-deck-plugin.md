@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-19
-- Superseded in part by: [ADR 0002](0002-stream-deck-action-portfolio.md), [ADR 0003](0003-selection-aware-p1-actions.md), [ADR 0004](0004-short-and-long-press-docs.md)
+- Superseded in part by: [ADR 0002](0002-stream-deck-action-portfolio.md), [ADR 0003](0003-selection-aware-p1-actions.md), [ADR 0004](0004-short-and-long-press-docs.md), [ADR 0013](0013-viewport-framing-keys.md)
 
 ## Context
 
@@ -13,7 +13,7 @@ BenchUp exposes the same modeling operations through its CLI and its MCP server.
 Constraints and caveats that shape the design:
 
 - Live mode requires BenchUp's Settings → Agent connection to be enabled, the pairing token in `BENCHUP_AGENT_TOKEN`, and only one BenchUp window can be connected to a bridge at a time.
-- The CLI and MCP tools do not expose camera/viewport control, including zoom, fit, reset camera, or saved views.
+- The CLI and MCP tools did not expose camera/viewport control when this decision was made, including zoom, fit, reset camera, or saved views. BenchUp 0.8.1 later added live-only framing commands (`fit_view`, `fit_selection_view`, `center_view_on_origin`) for the three framing actions, covered by [ADR 0013](0013-viewport-framing-keys.md); orbit, pan, zoom, reset camera, standard views, and saved views remain out of scope.
 - Selection retrieval does not guarantee click order, which matters for asymmetric joints where `a` carries the tenon or tongue and `b` receives it.
 - Every changing CLI call is its own undo step unless calls are combined in a batch.
 - BenchUp's shared-project, view-only, and edit-lease rules apply to agent edits just as they do to the designer's edits.
@@ -28,7 +28,7 @@ Build a custom Stream Deck plugin in this repository using the official Stream D
 3. **Execution discipline:** serialize mutations through one queue, combine compound actions into one `benchup call --batch` so they form one undo step, cache scene and selection reads briefly, and poll or refresh selection state for dynamic key feedback. For dial actions, debounce ticks or stage a delta on the touch strip and commit on press so a gesture does not create dozens of undo entries.
 4. **First action scope:** start with Undo, Redo, Check Model, Cut List, Estimate, and Bridge Status. Then add selection-aware actions: Add Joint with configurable presets, Flip Joint, Remove Joint, Material/Grain/Tag presets, Create Board Preset, Duplicate/Repeat Copy, Distribute, and Nudge. Use dials for nudge, rotate, and thickness.
 5. **Not now:** do not make the plugin speak BenchUp MCP over stdio or talk directly to the bridge WebSocket. The public CLI already covers the tools, batches, and undo/redo; the MCP stdio protocol and bridge WebSocket protocol add process and protocol complexity for no initial user-facing benefit. Revisit a direct bridge client only if measured live-mode latency becomes a problem.
-6. **Camera and navigation:** keep zoom, orbit, pan, fit, reset-camera, and standard-view keys out of the initial scope until BenchUp exposes those operations through the CLI/bridge or assignable keyboard shortcuts. A Stream Deck plugin should not rely on fragile OS-level mouse or UI automation for core navigation.
+6. **Camera and navigation:** keep zoom, orbit, pan, reset-camera, and standard-view keys out of the initial scope until BenchUp exposes those operations through the CLI/bridge or assignable keyboard shortcuts. A Stream Deck plugin should not rely on fragile OS-level mouse or UI automation for core navigation. Only the three live framing actions added by [ADR 0013](0013-viewport-framing-keys.md) are in scope.
 
 ## Consequences
 
@@ -53,7 +53,7 @@ Build a custom Stream Deck plugin in this repository using the official Stream D
 - Document live-mode token setup and secure storage, plus file-mode project selection.
 - Prototype key actions with Undo/Check/Cut List and a material or joint action to validate dynamic feedback and selection handling.
 - Do not ship a render-preview key: the CLI renders only auto-fit standard views, not the BenchUp viewport camera, so it does not mirror what the designer sees and has no enduring value for the deck.
-- Evaluate adding BenchUp keyboard shortcuts or CLI/bridge commands for Fit model, Fit selection, Reset camera, standard views, and zoom steps so Stream Deck keys and dials can provide reliable navigation controls.
+- BenchUp 0.8.1 added live CLI/bridge commands for Fit model, Fit selection, and Center on origin ([ADR 0013](0013-viewport-framing-keys.md)). Evaluate adding BenchUp keyboard shortcuts or CLI/bridge commands for Reset camera, standard views, and zoom steps so Stream Deck keys and dials can provide reliable navigation controls.
 
 ## Alternatives considered
 
@@ -63,4 +63,4 @@ Build a custom Stream Deck plugin in this repository using the official Stream D
 | Plugin speaking BenchUp MCP over stdio | Same tools as the CLI, but requires managing an MCP child process and protocol inside the plugin; no benefit over the CLI for initial actions. |
 | Plugin talking directly to `benchup bridge` WebSocket | Potentially lower latency, but relies on an internal WebSocket/HMAC protocol that is not the plugin-facing public interface and is more likely to change. |
 | Using the Stream Deck MCP server at runtime | It is for configuring profiles and placing actions, not for handling key presses or modeling actions. |
-| Relying only on BenchUp keyboard shortcuts or OS automation for camera control | BenchUp currently has no shortcuts or CLI commands for zoom/fit/view switching, so this would be brittle and incomplete. |
+| Relying only on BenchUp keyboard shortcuts or OS automation for camera control | BenchUp has no shortcuts for camera control, and OS automation is brittle across layouts and locales; framing uses the live CLI/MCP commands added in 0.8.1 ([ADR 0013](0013-viewport-framing-keys.md)). |

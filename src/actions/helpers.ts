@@ -1,6 +1,5 @@
-import streamDeck from "@elgato/streamdeck";
-
 import { describeError } from "../benchup/errors.js";
+import { reportPluginError } from "../plugin-errors.js";
 
 type AlertAction = {
 	showAlert(): Promise<void>;
@@ -8,7 +7,7 @@ type AlertAction = {
 };
 
 export async function failAction(action: AlertAction, title: string | undefined, error: unknown): Promise<void> {
-	streamDeck.logger.error(`BenchUp: ${describeError(error)}`);
+	reportPluginError(title ?? "BenchUp", error, `BenchUp: ${describeError(error)}`);
 	await action.showAlert().catch(() => undefined);
 	if (title !== undefined) {
 		await action.setTitle?.(title).catch(() => undefined);

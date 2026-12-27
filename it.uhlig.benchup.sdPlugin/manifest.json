@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
 	"Name": "BenchUp",
-	"Version": "1.1.1.0",
+	"Version": "1.3.0.0",
 	"Author": "Steffen Uhlig",
-	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, model checks, build estimates, and bridge status.",
+	"Description": "Control BenchUp from your Stream Deck with joinery presets, repeat copy, nudge, distribute, material and grain, viewport framing, model checks, build estimates, bridge status, and an error console.",
 	"UUID": "it.uhlig.benchup",
 	"SDKVersion": 3,
 	"CodePath": "bin/plugin.js",
@@ -215,6 +215,22 @@
 			]
 		},
 		{
+			"Name": "Viewport",
+			"UUID": "it.uhlig.benchup.viewport",
+			"Icon": "imgs/actions/viewport/icon",
+			"Tooltip": "Frame the open BenchUp viewport: fit the model, fit the selection, or center on the origin. Long press opens the documentation.",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/viewport/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
 			"Name": "Material Slot",
 			"UUID": "it.uhlig.benchup.material-slot",
 			"Icon": "imgs/actions/material-slot/icon",
@@ -226,6 +242,22 @@
 			"States": [
 				{
 					"Image": "imgs/actions/material-slot/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Error Console",
+			"UUID": "it.uhlig.benchup.error-console",
+			"Icon": "imgs/actions/error-console/icon",
+			"Tooltip": "Open the local Stream Deck plugin error console with recent failures and the plugin log. Long press opens the documentation.",
+			"Controllers": [
+				"Keypad"
+			],
+			"SupportedInMultiActions": true,
+			"States": [
+				{
+					"Image": "imgs/actions/error-console/key",
 					"ShowTitle": false
 				}
 			]

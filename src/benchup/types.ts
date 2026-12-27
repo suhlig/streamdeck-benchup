@@ -116,6 +116,13 @@ export type UndoResult = {
 	redone?: string;
 };
 
+export type ViewportResult = {
+	ok?: boolean;
+	framed?: boolean;
+	reason?: string;
+	note?: string;
+};
+
 export type BatchCall = {
 	tool: string;
 	arguments?: Record<string, unknown>;
@@ -167,6 +174,19 @@ export type AddJointResult = {
 	};
 	modified?: number[];
 	objects?: SceneObject[];
+};
+
+export type ObjectFace = {
+	id: number;
+	normal?: number[];
+	facing?: string;
+	center_mm?: number[];
+	area_mm2?: number;
+};
+
+export type ObjectDetail = {
+	ok?: boolean;
+	faces?: ObjectFace[];
 };
 
 export type FlipJointResult = {

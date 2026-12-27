@@ -41,6 +41,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 	private materials = new Map<string, InUseMaterial>();
 	private loaded = false;
 	private loadError: unknown;
+	private lastRefreshError: string | undefined;
 	private lastOverflow = "";
 
 	constructor() {
@@ -53,6 +54,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 		}
 		const action = ev.action;
 		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp material-slot: key appeared (${action.id}) slot=${materialSlotValue(settings.slot)}`);
 		this.visible.set(action.id, { action, settings });
 		this.ensureTimer();
 		const refreshTask = this.refresh();
@@ -66,6 +68,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 		}
 		const action = ev.action;
 		const settings = ev.payload.settings ?? {};
+		streamDeck.logger.debug(`BenchUp material-slot: settings changed (${action.id}) slot=${materialSlotValue(settings.slot)}`);
 		const entry = this.visible.get(action.id);
 		if (entry) {
 			entry.settings = settings;
@@ -77,6 +80,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 
 	override onWillDisappear(ev: WillDisappearEvent<MaterialSlotSettings>): void {
 		super.onWillDisappear(ev);
+		streamDeck.logger.debug(`BenchUp material-slot: key disappeared (${ev.action.id})`);
 		this.visible.delete(ev.action.id);
 		if (this.visible.size === 0 && this.timer) {
 			clearInterval(this.timer);
@@ -88,6 +92,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 		const settings = ev.payload.settings ?? {};
 		const slot = materialSlotValue(settings.slot);
 		try {
+			streamDeck.logger.debug(`BenchUp material-slot: running slot ${slot}`);
 			if (!this.loaded) {
 				await this.refresh();
 				if (!this.loaded) {
@@ -104,6 +109,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 			const { client } = await getBenchUp();
 			const selection = await readSelectedObjects(client);
 			const ids = selection.objects.map((object) => object.id);
+			streamDeck.logger.debug(`BenchUp material-slot: selected ${ids.length} object(s)`);
 			if (ids.length === 0) {
 				throw new BenchUpError("Select at least one board.", {
 					hint: "Select the boards, then press the material key.",
@@ -128,6 +134,7 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 		if (this.timer) {
 			return;
 		}
+		streamDeck.logger.debug("BenchUp materials: refresh timer started");
 		this.timer = setInterval(() => {
 			void this.refresh();
 		}, 10_000);
@@ -161,9 +168,20 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 			);
 			this.slots = reconciled.slots;
 			this.materials = new Map(materials.map((material) => [material.id, material]));
+			const wasLoaded = this.loaded;
+			const hadError = this.loadError !== undefined;
 			this.loaded = true;
 			this.loadError = undefined;
+			this.lastRefreshError = undefined;
+			if (hadError) {
+				streamDeck.logger.info(`BenchUp materials: project materials refreshed after an error (${materials.length} material(s))`);
+			} else if (!wasLoaded) {
+				streamDeck.logger.info(`BenchUp materials: loaded ${materials.length} material(s) into ${Object.keys(reconciled.slots).length} slot(s)`);
+			} else {
+				streamDeck.logger.debug(`BenchUp materials: refreshed ${materials.length} material(s)`);
+			}
 			if (reconciled.changed) {
+				streamDeck.logger.debug(`BenchUp materials: slot bindings changed for project ${reconciled.project || "unknown"}`);
 				try {
 					await streamDeck.settings.setGlobalSettings({
 						...stored,
@@ -178,7 +196,13 @@ export class MaterialSlotAction extends BenchUpKeyAction<MaterialSlotSettings> {
 			await this.paintAll();
 		} catch (error) {
 			this.loadError = error;
-			streamDeck.logger.warn(`BenchUp materials: ${describeError(error)}`);
+			const message = describeError(error);
+			if (message !== this.lastRefreshError) {
+				this.lastRefreshError = message;
+				streamDeck.logger.warn(`BenchUp materials: ${message}`);
+			} else {
+				streamDeck.logger.debug(`BenchUp materials: ${message} (still failing)`);
+			}
 			if (!this.loaded) {
 				for (const entry of this.visible.values()) {
 					await paintKey(entry.action, {

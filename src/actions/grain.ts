@@ -29,7 +29,9 @@ export class GrainAction extends BenchUpKeyAction<GrainSettings> {
 	override async onWillAppear(ev: WillAppearEvent<GrainSettings>): Promise<void> {
 		if (ev.action.isKey()) {
 			const stored = await readStoredSettings();
-			await paintKey(ev.action, badge(this.rememberedAxis ?? axisValue(stored.grainAxis, "x")));
+			const axis = this.rememberedAxis ?? axisValue(stored.grainAxis, "x");
+			streamDeck.logger.debug(`BenchUp grain: key appeared (${ev.action.id}) axis=${axis}`);
+			await paintKey(ev.action, badge(axis));
 		}
 	}
 
@@ -41,9 +43,11 @@ export class GrainAction extends BenchUpKeyAction<GrainSettings> {
 
 	private async applyGrain(ev: KeyUpEvent<GrainSettings>): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp grain: running");
 			const { client, config, stored } = await getBenchUp();
 			const selection = await readSelectedObjects(client);
 			const ids = selection.objects.map((object) => object.id);
+			streamDeck.logger.debug(`BenchUp grain: selected ${ids.length} object(s)`);
 			if (ids.length === 0) {
 				throw new BenchUpError("Select at least one board to set its grain.", {
 					hint: "Select the boards, then press the grain key.",
@@ -56,6 +60,7 @@ export class GrainAction extends BenchUpKeyAction<GrainSettings> {
 					? { project: this.rememberedProject, axis: this.rememberedAxis }
 					: { project: stored.grainProject, axis: stored.grainAxis };
 			const axis = chooseGrainAxis(memory, { project, lastSelection: this.lastSelection, selection: key });
+			streamDeck.logger.debug(`BenchUp grain: applying ${axis} to ${key.join(", ")}`);
 			await client.callTool<SetGrainResult>("set_grain", { ids: key, axis });
 			this.lastSelection = key;
 			this.rememberedProject = project;

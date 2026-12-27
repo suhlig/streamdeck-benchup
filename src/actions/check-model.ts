@@ -2,6 +2,7 @@ import streamDeck, { action, type KeyUpEvent, type WillAppearEvent } from "@elga
 
 import type { CheckModelResult } from "../benchup/types.js";
 import { describeError, shortError } from "../benchup/errors.js";
+import { reportPluginError } from "../plugin-errors.js";
 import { badgeImage } from "../render/badge.js";
 import { getBenchUp } from "../settings.js";
 import { BenchUpKeyAction } from "./base.js";
@@ -13,6 +14,7 @@ export class CheckModelAction extends BenchUpKeyAction {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent): Promise<void> {
+		streamDeck.logger.debug(`BenchUp check-model: key appeared (${ev.action.id})`);
 		if (!ev.action.isKey()) {
 			return;
 		}
@@ -30,6 +32,7 @@ export class CheckModelAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp check-model: running");
 			const { client } = await getBenchUp();
 			const result = await client.callTool<CheckModelResult>("check_model", {});
 			const errors = result.errors ?? 0;
@@ -51,7 +54,7 @@ export class CheckModelAction extends BenchUpKeyAction {
 			}
 			streamDeck.logger.info(`BenchUp check_model: passed=${result.passed ?? false} errors=${errors} warnings=${warnings} boards=${boards}`);
 		} catch (error) {
-			streamDeck.logger.error(`BenchUp check_model failed: ${describeError(error)}`);
+			reportPluginError("Check Model", error, `BenchUp check_model failed: ${describeError(error)}`);
 			await ev.action
 				.setImage(
 					badgeImage({

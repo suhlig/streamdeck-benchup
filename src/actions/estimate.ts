@@ -25,6 +25,7 @@ export class EstimateAction extends BenchUpKeyAction {
 	}
 
 	override onWillAppear(ev: WillAppearEvent): void {
+		streamDeck.logger.debug(`BenchUp estimate: key appeared (${ev.action.id})`);
 		if (ev.action.isKey()) {
 			void ev.action.setTitle("Estimate").catch(() => undefined);
 		}
@@ -32,6 +33,7 @@ export class EstimateAction extends BenchUpKeyAction {
 
 	protected async onShortPress(ev: KeyUpEvent): Promise<void> {
 		try {
+			streamDeck.logger.debug("BenchUp estimate: running");
 			const { client } = await getBenchUp();
 			const result = await client.callTool<EstimateResult>("get_estimate", {});
 			const boards = result.boards ?? (result.wood ?? []).reduce((total, material) => total + (material.pieces ?? 0), 0);
